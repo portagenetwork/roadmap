@@ -9,7 +9,7 @@
 # To add or update secrets, modify the sealed secret files in roadmap-deploy and reseal them
 # for your cluster using kubeseal.
 module SealedSecrets
-  def self.load
+  def self.load # rubocop:disable Metrics/AbcSize
     {
       # db-sealed-secret.yaml
       database_url: ENV.fetch('DATABASE_URL', nil),
@@ -29,7 +29,9 @@ module SealedSecrets
       rollbar_access_token: ENV.fetch('ROLLBAR_ACCESS_TOKEN', nil),
       smtp_password: ENV.fetch('SMTP_PASSWORD', nil),
       smtp_user_name: ENV.fetch('SMTP_USER_NAME', nil),
-      translation_io_api_key: ENV.fetch('TRANSLATION_IO_API_KEY', nil)
+      translation_io_api_key: ENV.fetch('TRANSLATION_IO_API_KEY', nil),
+      datacite_repository_id: ENV.fetch('DATACITE_REPOSITORY_ID', nil),
+      datacite_password: ENV.fetch('DATACITE_PASSWORD', nil)
     }
   end
 end
