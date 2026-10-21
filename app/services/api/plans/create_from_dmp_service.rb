@@ -61,20 +61,21 @@ module Api
 
       private
 
-      def v2_api?
-        @api_version == :v2
+      # Every other version shares the v2 request format, deserialization and persistence
+      def v1_api?
+        @api_version == :v1
       end
 
       # Returns `dmp` based on the API version's JSON request body structure
       def extract_dmp(json)
         indifferent = json.with_indifferent_access
-        return indifferent.fetch(:dmp, {}) if v2_api?
+        return indifferent.fetch(:items, []).first.fetch(:dmp, {}) if v1_api?
 
-        indifferent.fetch(:items, []).first.fetch(:dmp, {})
+        indifferent.fetch(:dmp, {})
       end
 
       def assign_services
-        api_module = v2_api? ? Api::V2 : Api::V1
+        api_module = v1_api? ? Api::V1 : Api::V2
         @json_validation_service   = api_module::JsonValidationService
         @deserialize_plan_service  = api_module::Deserialization::Plan
         @persistence_service       = api_module::PersistenceService
@@ -83,7 +84,7 @@ module Api
 
       # Get the Plan's owner
       def determine_owner(plan:)
-        return @caller if v2_api?
+        return @caller unless v1_api?
 
         contact = plan.contributors.find(&:data_curation?)
         # Use the contact if it was sent in and has an affiliation defined
@@ -111,7 +112,7 @@ module Api
       def handle_plan_org(plan:, owner:)
         set_plan_org(plan: plan, owner: owner)
         # For v2, org is always @caller.org; for v1, check as before
-        return if v2_api?
+        return unless v1_api?
 
         { errors: NO_ORG_ERR, status: :bad_request } unless plan.org.present?
       end
@@ -127,24 +128,24 @@ module Api
       end
 
       def set_plan_org(plan:, owner:)
-        if v2_api?
+        if v1_api?
+          plan.org = owner.org if owner.present? && plan.org.blank?
+        else
           # For v2, owner is always @caller, so use @caller.org_id
           plan.org_id = @caller&.org_id
-        elsif owner.present? && plan.org.blank?
-          plan.org = owner.org
         end
       end
 
       def handle_contextualized_errors(plan)
-        return @contextual_error_service.contextualize_errors(plan: plan) if v2_api?
+        return @contextual_error_service.process_plan_errors(plan: plan) if v1_api?
 
-        @contextual_error_service.process_plan_errors(plan: plan)
+        @contextual_error_service.contextualize_errors(plan: plan)
       end
 
       # Attach the owner to the plan and send notification if v2
       def attach_and_notify_owner(plan:, owner:)
         # For v2, @caller is always the owner and already a User
-        owner = invite_contributor(contributor: owner) if !v2_api? && owner.is_a?(Contributor)
+        owner = invite_contributor(contributor: owner) if v1_api? && owner.is_a?(Contributor)
         plan.add_user!(owner.id, :creator)
       end
 
