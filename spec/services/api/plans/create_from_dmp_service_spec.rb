@@ -65,6 +65,18 @@ RSpec.describe Api::Plans::CreateFromDmpService do
         expect(result[:errors].to_s.include?('already exists')).to eql(true)
       end
 
+      it 'returns a 409 if the plan already exists and the api_version is :common_madmp' do
+        plan = create(:plan, created_at: (Time.now - 3.days))
+        json = { dmp: @json[:items].first[:dmp] }.with_indifferent_access
+        json[:dmp][:dmp_id] = { type: 'url', identifier: Rails.application.routes.url_helpers.plan_url(plan) }
+
+        result = described_class.new(json: json, caller: @client, api_version: :common_madmp).call
+
+        expect(result[:plan]).to eql(nil)
+        expect(result[:status]).to eql(:conflict)
+        expect(result[:errors].to_s.include?('already exists')).to eql(true)
+      end
+
       it 'returns a 400 if the owner could not be determined' do
         @json[:items].first[:dmp][:contact].delete(:affiliation)
 
