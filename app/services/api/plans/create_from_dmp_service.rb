@@ -29,6 +29,7 @@ module Api
         # Convert the JSON into a Plan and its associations
         plan = @deserialize_plan_service.deserialize(json: @dmp)
         return { errors: [INVALID_JSON_ERR], status: :bad_request } unless plan.present?
+        return plan_exists_result unless plan.new_record?
 
         owner = determine_owner(plan: plan)
 
@@ -42,8 +43,6 @@ module Api
 
         # The resulting plan (or its associations) were invalid
         return { errors: errs, status: :bad_request } if errs.any?
-        # Skip if this is an existing DMP
-        return { errors: EXISTS_ERR, status: :bad_request } unless plan.new_record?
 
         save_and_attach_owner(plan: plan, owner: owner)
       rescue JSON::ParserError
@@ -61,7 +60,13 @@ module Api
         { plan: plan }
       end
 
-      # Every other version shares the v2 request format, deserialization and persistence
+      def plan_exists_result
+        # Common MaDMP distinguishes this case with a 409; v1 and v2 keep their 400
+        status = @api_version == :common_madmp ? :conflict : :bad_request
+        { errors: EXISTS_ERR, status: status }
+      end
+
+      # Every other version (v2, common_madmp) shares the v2 request format, deserialization and persistence
       def v1_api?
         @api_version == :v1
       end

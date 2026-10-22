@@ -62,7 +62,9 @@ module Api
       def render_create_error(result)
         message = Array(result[:errors]).join(', ')
 
-        if result[:status] == :bad_request
+        if result[:status] == :conflict
+          dmp_already_exists_error(message)
+        elsif result[:status] == :bad_request
           dmp_invalid_error(message)
         else
           Rails.logger.error "Unable to create DMP: #{message}"
@@ -83,6 +85,14 @@ module Api
           error_code: 'dmp_invalid',
           error_message: message,
           status: :bad_request
+        )
+      end
+
+      def dmp_already_exists_error(message)
+        render_error(
+          error_code: 'dmp_already_exists',
+          error_message: message,
+          status: :conflict
         )
       end
     end

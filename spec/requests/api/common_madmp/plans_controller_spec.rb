@@ -385,6 +385,22 @@ RSpec.describe Api::CommonMadmp::PlansController do
           expect(response).to render_template('api/common_madmp/dmps/show')
         end
 
+        it 'returns a 409 dmp_already_exists error if the dmp_id refers to an existing plan' do
+          existing = create(:plan, org: @user.org)
+          existing.add_user!(@user.id, :creator)
+          @json[:dmp][:dmp_id] = { type: 'url', identifier: "http://www.example.com#{api_madmp_dmp_path(existing)}" }
+
+          expect do
+            post(api_madmp_dmps_path, params: @json.to_json, headers: @headers)
+          end.not_to change(Plan, :count)
+
+          expect(response).to have_http_status(:conflict)
+          expect(response).to render_template('api/common_madmp/error')
+          json = JSON.parse(response.body)
+          expect(json['error_code']).to eq('dmp_already_exists')
+          expect(json['error_message']).to eq('Plan already exists. Send an update instead.')
+        end
+
         it 'fails if invalid JSON is passed' do
           Api::V2::Deserialization::Plan.stubs(:deserialize).raises(JSON::ParserError)
           post(api_madmp_dmps_path, params: @json.to_json, headers: @headers)
