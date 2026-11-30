@@ -19,6 +19,8 @@
 
  - build(deps): bump activesupport from 8.1.4 to 8.1.4.1 [#1497](https://github.com/portagenetwork/roadmap/pull/1497)
 
+ - build(deps): bump ajv from 8.16.0 to 8.20.0 [#1500](https://github.com/portagenetwork/roadmap/pull/1500)
+
 ## [5.0.2+portage-5.0.0]
 
 ### Added
