@@ -53,6 +53,8 @@ Rails.application.routes.draw do
   # You can have the root of your site routed with 'root'
   # just remember to delete public/index.html.
 
+  get 'up' => 'rails/health#show', as: :rails_health_check
+
   patch 'locale/:locale' => 'session_locales#update', as: 'locale'
 
   root to: 'home#index'
@@ -119,7 +121,7 @@ Rails.application.routes.draw do
   # Question Formats controller, currently just the one action
   get 'question_formats/rda_api_address' => 'question_formats#rda_api_address'
 
-  resources :notes, only: %i[create update archive] do
+  resources :notes, only: %i[create update] do
     member do
       patch 'archive'
     end

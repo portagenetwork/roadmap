@@ -1,5 +1,20 @@
 # Changelog
 
+## [6.0.2+portage-6.0.0]
+
+ ## Added
+
+ - chore(DMPRoadmap): add changes from upstream release v6.0.0, v6.0.1, and v6.0.2 [#1483](https://github.com/portagenetwork/roadmap/pull/1483)
+   - Upgrade the application to Ruby 3.4 and Rails 8.1
+
+ ## Changed
+
+ - refactor(config): migrate from Rails 7 deprecated secrets to sealed secrets and EnvVars [#1470](https://github.com/portagenetwork/roadmap/pull/1470)
+
+ - build(docker): run `apk upgrade` in all build stages [#1487](https://github.com/portagenetwork/roadmap/pull/1487)
+
+ - chore(charts): use Rails built-in health endpoint for Kubernetes probes [#1489](https://github.com/portagenetwork/roadmap/pull/1489)
+
 ## [5.0.2+portage-5.0.0]
 
 ### Added
