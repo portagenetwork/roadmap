@@ -9,7 +9,11 @@ class PlanSnapshotPolicy < ApplicationPolicy
   end
 
   def show?
-    plan_readable_by_user?
+    return user.present? && plan_readable_by_user? unless record.is_a?(PlanSnapshot)
+
+    return true if record.tombstoned? || record.publicly_visible?
+
+    user.present? && record.plan.readable_by?(user.id)
   end
 
   # @record is the underlying plan
@@ -18,7 +22,7 @@ class PlanSnapshotPolicy < ApplicationPolicy
   end
 
   def tombstone?
-    return false unless user.present? && user.can_super_admin?
+    return false unless user&.can_super_admin?
     return true unless record.is_a?(PlanSnapshot)
 
     record.publicly_visible? && !record.tombstoned?

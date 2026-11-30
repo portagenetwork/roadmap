@@ -162,7 +162,7 @@ class DoiPublisherService
     end
 
     def snapshot_landing_url(plan, snapshot)
-      Rails.application.routes.url_helpers.landing_plan_snapshot_url(plan, snapshot)
+      Rails.application.routes.url_helpers.plan_snapshot_url(plan, snapshot)
     end
 
     def update_canonical_doi(plan:, snapshot:, canonical_doi_url:)

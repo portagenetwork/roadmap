@@ -8,10 +8,10 @@ class PlanSnapshotsController < ApplicationController
 
   JSON_GENERATION_ERROR_ATTRIBUTES = %i[rda_json extension_json].freeze
 
-  skip_before_action :authenticate_user!, only: %i[tombstone_page landing_page show], raise: false
+  skip_before_action :authenticate_user!, only: %i[show], raise: false
   before_action :set_plan
-  before_action :authorize_plan, except: %i[tombstone_page landing_page show]
-  before_action :set_snapshot, only: %i[show tombstone tombstone_page landing_page]
+  before_action :authorize_plan, except: %i[show]
+  before_action :set_snapshot, only: %i[show tombstone]
   before_action :authorize_show, only: %i[show]
 
   # GET /plans/:plan_id/versions
@@ -26,7 +26,10 @@ class PlanSnapshotsController < ApplicationController
 
   # GET /plans/:plan_id/versions/:version
   def show
-    render :tombstone, formats: [:html] and return if @snapshot.tombstoned?
+    if @snapshot.tombstoned?
+      render :tombstone, formats: [:html]
+      return
+    end
 
     result = PlanSnapshots::FixityCheckService.new(@snapshot).call
     if result[:status] == :failed
@@ -34,11 +37,13 @@ class PlanSnapshotsController < ApplicationController
         error: _('There was an error detected. The administrators of the repository have been alerted. ' \
                  'A check on (metadata/plan data) did not find matching checksums.')
       }, status: :unprocessable_entity
-    else
-      respond_to do |format|
-        format.pdf  { show_pdf }
-        format.any  { render json: @snapshot.rda_json }
-      end
+      return
+    end
+
+    respond_to do |format|
+      format.html { render :landing }
+      format.pdf  { show_pdf }
+      format.any  { render json: @snapshot.rda_json }
     end
   end
 
@@ -67,21 +72,6 @@ class PlanSnapshotsController < ApplicationController
     )
   rescue StandardError => e
     handle_tombstone_error(e)
-  end
-
-  # GET /plans/:plan_id/versions/:version/tombstone
-  def tombstone_page
-    return head :not_found unless @snapshot.tombstoned?
-
-    render :tombstone
-  end
-
-  # GET /plans/:plan_id/versions/:version/landing
-  def landing_page
-    return redirect_to tombstone_plan_snapshot_path(@plan, @snapshot.version) if @snapshot.tombstoned?
-    return head :not_found unless @snapshot.publicly_visible? || @snapshot.identifier.present?
-
-    render :landing
   end
 
   private

@@ -12,7 +12,10 @@
       <div>
         <h1><%= snapshot_title %></h1>
         <p class="text-muted">
-          <%= format(_('Published Version %{version}'), version: @snapshot.version) %>
+          <%= format(
+            @snapshot.publicly_visible? ? _('Published Version %{version}') : _('Version %{version}'),
+            version: @snapshot.version
+          ) %>
           <% if @snapshot.doi.present? %>
             &middot; <%= link_to @snapshot.doi, @snapshot.doi, target: '_blank', rel: 'noopener noreferrer' %>
           <% end %>
