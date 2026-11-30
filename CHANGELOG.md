@@ -21,6 +21,8 @@
 
  - build(deps): bump ajv from 8.16.0 to 8.20.0 [#1500](https://github.com/portagenetwork/roadmap/pull/1500)
 
+ - build(deps): bump rubyzip from 2.4.1 to 3.4.0 [#1493](https://github.com/portagenetwork/roadmap/pull/1493)
+
 ## [5.0.2+portage-5.0.0]
 
 ### Added
