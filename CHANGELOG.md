@@ -23,6 +23,8 @@
 
  - build(deps): bump rubyzip from 2.4.1 to 3.4.0 [#1493](https://github.com/portagenetwork/roadmap/pull/1493)
 
+ - build(deps): bump mail from 2.8.1 to 2.9.1 [#1499](https://github.com/portagenetwork/roadmap/pull/1499)
+
 ## [5.0.2+portage-5.0.0]
 
 ### Added
