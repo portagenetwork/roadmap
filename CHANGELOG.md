@@ -25,6 +25,8 @@
 
  - build(deps): bump mail from 2.8.1 to 2.9.1 [#1499](https://github.com/portagenetwork/roadmap/pull/1499)
 
+ - build(deps): bump @babel/plugin-transform-modules-systemjs from 7.24.7 to 7.29.16 [#1501](https://github.com/portagenetwork/roadmap/pull/1501)
+
 ## [5.0.2+portage-5.0.0]
 
 ### Added
