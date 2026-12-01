@@ -77,8 +77,5 @@
     "karma-jquery": "^0.2.4",
     "karma-json-fixtures-preprocessor": "^0.0.6",
     "karma-webpack": "^5.0.0"
-  },
-  "resolutions": {
-    "webpack": "^5.75.0"
   }
 }
