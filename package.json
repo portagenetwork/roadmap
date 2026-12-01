@@ -45,6 +45,7 @@
     "bootstrap-select": "^1.13.18",
     "chart.js": "^3.8.0",
     "core-js": "^3.6.5",
+    "express-rate-limit": "^8.2.1",
     "jquery": "^3.5.1",
     "jquery-ui": "^1.13.2",
     "jquery-ui-sass": "^0.0.1",
