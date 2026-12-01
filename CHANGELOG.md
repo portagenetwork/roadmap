@@ -19,6 +19,8 @@
 
  - fix(deps): remove outdated webpack resolution [#1502](https://github.com/portagenetwork/roadmap/pull/1502)
 
+ - fix(deps): update terser-webpack-plugin to resolve serialize-javascript vulnerability [#1505](https://github.com/portagenetwork/roadmap/pull/1505)
+
 ### Dependency Updates
 
  - build(deps): bump activesupport from 8.1.4 to 8.1.4.1 [#1497](https://github.com/portagenetwork/roadmap/pull/1497)
