@@ -39,6 +39,8 @@
 
  - build(deps): bump browserslist from 4.23.1 to 4.29.6 [#1504](https://github.com/portagenetwork/roadmap/pull/1504)
 
+ - build(deps): bump websocket-driver from 0.9.0 to 0.9.1 [#1507](https://github.com/portagenetwork/roadmap/pull/1507)
+
 ## [5.0.2+portage-5.0.0]
 
 ### Added
