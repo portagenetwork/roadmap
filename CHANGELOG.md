@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Fixed
+
+ - Fix and Refactor Querying of `template.phases` and Associations Within `OrgAdmin TemplatesController` [#991](https://github.com/portagenetwork/roadmap/pull/991)
+
 ### Changed
 
  - Remove organisational visibility from plan snapshots [#1452](https://github.com/portagenetwork/roadmap/pull/1452)
