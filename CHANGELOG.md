@@ -43,6 +43,8 @@
 
  - build(deps): bump addressable from 2.9.2 to 2.10.0 [#1509](https://github.com/portagenetwork/roadmap/pull/1509)
 
+ - fix(deps): bump ws and cookie via yarn.lock re-resolve [#1508]⁠(https://github.com/portagenetwork/roadmap/pull/1508)
+
 ## [5.0.2+portage-5.0.0]
 
 ### Added
