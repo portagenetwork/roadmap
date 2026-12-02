@@ -19,11 +19,13 @@
 
  - fix(deps): remove outdated webpack resolution [#1502](https://github.com/portagenetwork/roadmap/pull/1502)
 
- - fix(deps): update terser-webpack-plugin to resolve serialize-javascript vulnerability [#1505](https://github.com/portagenetwork/roadmap/pull/1505)
+ - fix(deps): update terser-webpack-plugin to remove serialize-javascript [#1505](https://github.com/portagenetwork/roadmap/pull/1505)
 
  - fix(deps): update express-rate-limit to fix ip-address issue [#1506](https://github.com/portagenetwork/roadmap/pull/1506)
 
  - fix(deps): bump ws and cookie via yarn.lock re-resolve [#1508]⁠(https://github.com/portagenetwork/roadmap/pull/1508)
+
+ - fix(deps): bump qs to resolve Dependabot alerts [#1511](https://github.com/portagenetwork/roadmap/pull/1511)⁠ 
 
 ### Dependency Updates
 
