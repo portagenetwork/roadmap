@@ -25,7 +25,9 @@
 
  - fix(deps): bump ws and cookie via yarn.lock re-resolve [#1508]⁠(https://github.com/portagenetwork/roadmap/pull/1508)
 
- - fix(deps): bump qs to resolve Dependabot alerts [#1511](https://github.com/portagenetwork/roadmap/pull/1511)⁠ 
+ - fix(deps): bump qs to resolve Dependabot alerts [#1511](https://github.com/portagenetwork/roadmap/pull/1511)⁠
+
+ - fix(deps): remove unused Turbo JavaScript dependency [#1512](https://github.com/portagenetwork/roadmap/pull/1512)⁠
 
 ### Dependency Updates
 
