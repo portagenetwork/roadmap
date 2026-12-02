@@ -41,6 +41,8 @@
 
  - build(deps): bump websocket-driver from 0.9.0 to 0.9.1 [#1507](https://github.com/portagenetwork/roadmap/pull/1507)
 
+ - build(deps): bump addressable from 2.9.2 to 2.10.0 [#1509](https://github.com/portagenetwork/roadmap/pull/1509)
+
 ## [5.0.2+portage-5.0.0]
 
 ### Added
