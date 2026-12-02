@@ -23,6 +23,8 @@
 
  - fix(deps): update express-rate-limit to fix ip-address issue [#1506](https://github.com/portagenetwork/roadmap/pull/1506)
 
+ - fix(deps): bump ws and cookie via yarn.lock re-resolve [#1508]⁠(https://github.com/portagenetwork/roadmap/pull/1508)
+
 ### Dependency Updates
 
  - build(deps): bump activesupport from 8.1.4 to 8.1.4.1 [#1497](https://github.com/portagenetwork/roadmap/pull/1497)
@@ -43,7 +45,7 @@
 
  - build(deps): bump addressable from 2.9.2 to 2.10.0 [#1509](https://github.com/portagenetwork/roadmap/pull/1509)
 
- - fix(deps): bump ws and cookie via yarn.lock re-resolve [#1508]⁠(https://github.com/portagenetwork/roadmap/pull/1508)
+ - build(deps): bump @babel/runtime from 7.24.7 to 7.29.16 [#1510](https://github.com/portagenetwork/roadmap/pull/1510)
 
 ## [5.0.2+portage-5.0.0]
 
