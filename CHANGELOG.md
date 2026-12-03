@@ -1,5 +1,11 @@
 # Changelog
 
+## [6.0.2+portage-6.0.1]
+
+### Fixed
+
+ - fix: restore DOCX template exports on Rails 8 [#1515](https://github.com/portagenetwork/roadmap/pull/1515)
+
 ## [6.0.2+portage-6.0.0]
 
 ### Added
