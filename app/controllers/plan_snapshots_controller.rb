@@ -8,7 +8,6 @@ class PlanSnapshotsController < ApplicationController
 
   JSON_GENERATION_ERROR_ATTRIBUTES = %i[rda_json extension_json].freeze
 
-  skip_before_action :authenticate_user!, only: %i[show], raise: false
   before_action :set_plan
   before_action :authorize_plan, except: %i[show]
   before_action :set_snapshot, only: %i[show tombstone]
@@ -70,7 +69,7 @@ class PlanSnapshotsController < ApplicationController
       _('Version %{version} has been tombstoned and its DOI status has been updated to registered.'),
       version: @snapshot.version
     )
-  rescue StandardError => e
+  rescue ActionController::ParameterMissing, ActiveRecord::RecordInvalid, ActiveRecord::RecordNotSaved => e
     handle_tombstone_error(e)
   end
 
@@ -79,7 +78,6 @@ class PlanSnapshotsController < ApplicationController
   def authorize_show
     return if @snapshot.tombstoned? || @snapshot.publicly_visible?
 
-    authenticate_user! if respond_to?(:authenticate_user!, true)
     authorize_plan
   end
 
