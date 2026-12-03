@@ -15,7 +15,7 @@ on:
 
 jobs:
   test:
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-24.04
 
     services:
       # Postgres installation
@@ -37,6 +37,8 @@ jobs:
     env:
       RAILS_ENV: test
       DATABASE_URL: postgres://postgres:@localhost:5432/roadmap_test
+      SECRET_KEY_BASE_DUMMY: 1
+      SECRET_KEY_BASE: foo
 
     steps:
     # Checkout the repo
@@ -45,13 +47,12 @@ jobs:
     # Install Ruby and run bundler
     - uses: ruby/setup-ruby@v1
       with:
-        ruby-version: '3.1.4'
         bundler-cache: true
 
     # Install Node
     - uses: actions/setup-node@v7
       with:
-        node-version: '20.15.1'
+        node-version: '24.22.3'
         cache: 'yarn'
 
     # Install the Postgres developer packages
@@ -59,6 +60,11 @@ jobs:
       run: |
         sudo apt-get update
         sudo apt-get install libpq-dev
+    
+    # Install ImageMagick (for `identify` command)
+    - name: 'Install ImageMagick'
+      run: |
+        sudo apt-get install -y imagemagick
 
     # Copy all of the example configs over
     - name: 'Setup Default Configuration'
@@ -93,7 +99,7 @@ jobs:
         install-dependencies: true
 
     - name: 'Setup Test DB'
-      run: bin/rails db:setup RAILS_ENV=test
+      run: DISABLE_SPRING=1 bin/rails db:setup RAILS_ENV=test
 
     - name: 'Migrate DB'
       run: bin/rails db:migrate RAILS_ENV=test

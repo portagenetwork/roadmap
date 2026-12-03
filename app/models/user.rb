@@ -81,10 +81,6 @@ class User < ApplicationRecord
          :rememberable, :trackable, :validatable, :omniauthable, :confirmable, :timeoutable,
          omniauth_providers: %i[shibboleth orcid openid_connect]
 
-  ##
-  # User Notification Preferences
-  serialize :prefs, Hash
-
   # default user language to the default language
   attribute :language_id, :integer, default: -> { Language.default&.id }
 
@@ -532,7 +528,7 @@ class User < ApplicationRecord
   #
   # Returns string
   def id_as_hash
-    Digest::SHA2.hexdigest("#{Rails.application.secrets.secret_key_base}_#{id}")
+    Digest::SHA2.hexdigest("#{Rails.configuration.x.sealed_secrets.secret_key_base}_#{id}")
   end
 
   private
