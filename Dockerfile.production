@@ -1,6 +1,6 @@
 FROM surnet/alpine-wkhtmltopdf:3.24.3-0.12.6-small AS wkhtmltopdf
 
-FROM ruby:3.4.13-alpine AS builder
+FROM ruby:4.0.10-alpine AS builder
 
 ENV INSTALL_PATH=/usr/src/app \
     RAILS_ENV=production \
@@ -60,7 +60,7 @@ USER root
 RUN rm -rf ${INSTALL_PATH}/node_modules ${INSTALL_PATH}/tmp/*
 USER dmpuser
 
-FROM ruby:3.4.13-alpine AS app
+FROM ruby:4.0.10-alpine AS app
 
 ENV INSTALL_PATH=/usr/src/app \
     BUNDLE_USER_HOME=/usr/src/app/tmp/bundle
