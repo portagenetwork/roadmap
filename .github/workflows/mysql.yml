@@ -4,7 +4,7 @@ on: [pull_request]
 
 jobs:
   mysql:
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-24.04
 
     # Define environment variables for MySQL and Rails
     env:
@@ -19,13 +19,12 @@ jobs:
     # Install Ruby and run bundler
     - uses: ruby/setup-ruby@v1
       with:
-        ruby-version: '3.1.4'
         bundler-cache: true
     
     # Install Node
     - uses: actions/setup-node@v7
       with:
-        node-version: '20.15.1'
+        node-version: 24
         cache: 'yarn'
 
     # Copy all of the example configs over
@@ -38,7 +37,7 @@ jobs:
 
     # Stub out the Rails credentials file so that we can start the Rails app
     - name: 'Setup Credentials'
-      run: EDITOR='echo "$(cat config/credentials.yml.mysql2)" >' bundle exec rails credentials:edit
+      run: EDITOR="sh -c 'echo \"$(cat config/credentials.yml.mysql2)\" > \$1' --" bundle exec rails credentials:edit
 
     # Set the path to the wkhtmltopdf executable
     - name: 'Determine wkhtmltopdf location'
@@ -46,7 +45,7 @@ jobs:
 
     # Run yarn install for JS dependencies
     - name: 'Yarn Install'
-      run: yarn install
+      run: yarn install --frozen-lockfile
 
     # Start the DB server and initialize the DB
     - name: 'Start MySQL'

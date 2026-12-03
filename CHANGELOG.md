@@ -1,6 +1,71 @@
 # Changelog
 
-## [Unreleased]
+## [6.0.2+portage-6.0.1]
+
+### Fixed
+
+ - fix: restore DOCX template exports on Rails 8 [#1515](https://github.com/portagenetwork/roadmap/pull/1515)
+
+## [6.0.2+portage-6.0.0]
+
+### Added
+
+ - chore(DMPRoadmap): add changes from upstream release v6.0.0, v6.0.1, and v6.0.2 [#1483](https://github.com/portagenetwork/roadmap/pull/1483)
+   - Upgrade the application to Ruby 3.4 and Rails 8.1
+
+### Changed
+
+ - refactor(config): migrate from Rails 7 deprecated secrets to sealed secrets and EnvVars [#1470](https://github.com/portagenetwork/roadmap/pull/1470)
+
+ - build(docker): run `apk upgrade` in all build stages [#1487](https://github.com/portagenetwork/roadmap/pull/1487)
+
+ - chore(charts): use Rails built-in health endpoint for Kubernetes probes [#1489](https://github.com/portagenetwork/roadmap/pull/1489)
+
+### Fixed
+
+ - fix(deps): remove outdated webpack resolution [#1502](https://github.com/portagenetwork/roadmap/pull/1502)
+
+ - fix(deps): update terser-webpack-plugin to remove serialize-javascript [#1505](https://github.com/portagenetwork/roadmap/pull/1505)
+
+ - fix(deps): update express-rate-limit to fix ip-address issue [#1506](https://github.com/portagenetwork/roadmap/pull/1506)
+
+ - fix(deps): bump ws and cookie via yarn.lock re-resolve [#1508]⁠(https://github.com/portagenetwork/roadmap/pull/1508)
+
+ - fix(deps): bump qs to resolve Dependabot alerts [#1511](https://github.com/portagenetwork/roadmap/pull/1511)⁠
+
+ - fix(deps): remove unused Turbo JavaScript dependency [#1512](https://github.com/portagenetwork/roadmap/pull/1512)⁠
+
+### Dependency Updates
+
+ - build(deps): bump activesupport from 8.1.4 to 8.1.4.1 [#1497](https://github.com/portagenetwork/roadmap/pull/1497)
+
+ - build(deps): bump ajv from 8.16.0 to 8.20.0 [#1500](https://github.com/portagenetwork/roadmap/pull/1500)
+
+ - build(deps): bump rubyzip from 2.4.1 to 3.4.0 [#1493](https://github.com/portagenetwork/roadmap/pull/1493)
+
+ - build(deps): bump mail from 2.8.1 to 2.9.1 [#1499](https://github.com/portagenetwork/roadmap/pull/1499)
+
+ - build(deps): bump @babel/plugin-transform-modules-systemjs from 7.24.7 to 7.29.16 [#1501](https://github.com/portagenetwork/roadmap/pull/1501)
+
+ - build(deps): bump cross-spawn from 7.0.6 to 7.1.2 [#1503](https://github.com/portagenetwork/roadmap/pull/1503)
+
+ - build(deps): bump browserslist from 4.23.1 to 4.29.6 [#1504](https://github.com/portagenetwork/roadmap/pull/1504)
+
+ - build(deps): bump websocket-driver from 0.9.0 to 0.9.1 [#1507](https://github.com/portagenetwork/roadmap/pull/1507)
+
+ - build(deps): bump addressable from 2.9.2 to 2.10.0 [#1509](https://github.com/portagenetwork/roadmap/pull/1509)
+
+ - build(deps): bump @babel/runtime from 7.24.7 to 7.29.16 [#1510](https://github.com/portagenetwork/roadmap/pull/1510)
+
+## [5.0.2+portage-5.0.0]
+
+### Added
+
+ - chore(DMPRoadmap): add remaining changes from upstream release v5.0.0 [#1476](https://github.com/portagenetwork/roadmap/pull/1476)
+
+ - chore(DMPRoadmap): add remaining changes from upstream release v5.0.1 [#1478](https://github.com/portagenetwork/roadmap/pull/1478)
+
+ - chore(DMPRoadmap): add remaining changes from upstream release v5.0.2 [#1480](https://github.com/portagenetwork/roadmap/pull/1480)
 
 ### Changed
 
@@ -35,6 +100,26 @@
 ### Fixed
 
  - fix(perms): restrict `manage_oauth_apps` management to super admins [#1460](https://github.com/portagenetwork/roadmap/pull/1460)
+
+ - fix(db-schema): correct schema version [#1473](https://github.com/portagenetwork/roadmap/pull/1473)
+
+ - fix(rails-7): fix rendering of `confirm_merge` partial [#1474](https://github.com/portagenetwork/roadmap/pull/1474)
+
+### Dependency Updates
+
+ - chore(deps): bump follow-redirects from 1.16.1 to 1.16.3 [#1471](https://github.com/portagenetwork/roadmap/pull/1471)
+
+ - chore(deps): bump hono from 4.13.13 to 4.13.18 [#1469](https://github.com/portagenetwork/roadmap/pull/1469)
+
+ - chore(deps): bump @hono/node-server from 2.1.5 to 2.1.8 [#1468](https://github.com/portagenetwork/roadmap/pull/1468)
+
+ - chore(deps): bump rails from 6.1 to 7.1 [#1454⁠](https://github.com/portagenetwork/roadmap/pull/1454)
+   - fix(views): fix hidden_field_tag params for Rack 3 compatibility [#1455](https://github.com/portagenetwork/roadmap/pull/1455)
+   - fix(conditional-question): remedy conditional-questions bugs for Rails 7 upgrade [#1461](https://github.com/portagenetwork/roadmap/pull/1461)
+
+ - chore(deps): bump immutable from 4.3.6 to 4.3.9 [#1472](https://github.com/portagenetwork/roadmap/pull/1472)
+
+ - chore(deps): bump ruby from 3.1.4 to 3.3.14 [#1484](https://github.com/portagenetwork/roadmap/pull/1484)
 
 ## [4.1.1+portage-4.10.4]
 

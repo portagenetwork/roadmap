@@ -15,6 +15,7 @@ class ApplicationController < ActionController::Base
 
   include GlobalHelpers
   include Pundit::Authorization
+
   helper_method GlobalHelpers.instance_methods
 
   rescue_from Pundit::NotAuthorizedError, with: :user_not_authorized
@@ -55,8 +56,8 @@ class ApplicationController < ActionController::Base
     unless ['/users/sign_in',
             '/users/sign_up',
             '/users/password',
-            '/users/invitation/accept'].any? { |ur| request.fullpath.include?(ur) } \
-    || request.xhr? # don't store ajax calls
+            '/users/invitation/accept'].any? { |ur| request.fullpath.include?(ur) } ||
+           request.xhr? # don't store ajax calls
       session[:previous_url] = request.fullpath
     end
   end
