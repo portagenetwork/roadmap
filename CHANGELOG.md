@@ -13,6 +13,10 @@
  - chore(DMPRoadmap): add changes from upstream release v6.0.0, v6.0.1, and v6.0.2 [#1483](https://github.com/portagenetwork/roadmap/pull/1483)
    - Upgrade the application to Ruby 3.4 and Rails 8.1
 
+### Fixed
+
+ - Fix `PG::AmbiguousColumn` Error on `Template.latest_version` Scope [#998](https://github.com/portagenetwork/roadmap/pull/998)
+
 ### Changed
 
  - refactor(config): migrate from Rails 7 deprecated secrets to sealed secrets and EnvVars [#1470](https://github.com/portagenetwork/roadmap/pull/1470)
