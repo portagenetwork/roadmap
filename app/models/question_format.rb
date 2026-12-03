@@ -6,7 +6,7 @@
 #
 #  id           :integer          not null, primary key
 #  description  :text
-#  formattype   :integer          default("textarea")
+#  formattype   :integer          default(0)
 #  option_based :boolean          default(FALSE)
 #  title        :string
 #  created_at   :datetime         not null
@@ -24,9 +24,7 @@ class QuestionFormat < ApplicationRecord
   # = Attributes =
   # ==============
 
-  enum formattype: FORMAT_TYPES
-
-  alias_attribute :to_s, :title
+  enum :formattype, FORMAT_TYPES
 
   alias_attribute :option_based?, :option_based
 
@@ -61,6 +59,10 @@ class QuestionFormat < ApplicationRecord
   def description
     description = read_attribute(:description)
     _(description) unless description.blank?
+  end
+
+  def to_s
+    title
   end
 
   # =================

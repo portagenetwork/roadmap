@@ -70,7 +70,7 @@ class Identifier < ApplicationRecord
   # Ensure that the value of attrs is a hash
   # TODO: evaluate this vs the Serialize approach in condition.rb
   def attrs=(hash)
-    super(hash.is_a?(Hash) ? hash.to_json.to_s : '{}')
+    super(hash.is_a?(Hash) ? hash.to_json : '{}')
   end
 
   # Appends the identifier scheme's prefix to the identifier if necessary
@@ -88,7 +88,7 @@ class Identifier < ApplicationRecord
       base += '/' unless base.ends_with?('/')
       super("#{base}#{val.to_s.strip}")
     else
-      super(val)
+      super
     end
   end
   # rubocop:enable Metrics/AbcSize

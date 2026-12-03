@@ -1,14 +1,14 @@
 FROM surnet/alpine-wkhtmltopdf:3.24.3-0.12.6-small AS wkhtmltopdf
 
-FROM ruby:3.1.4-alpine AS builder
+FROM ruby:3.4.13-alpine AS builder
 
 ENV INSTALL_PATH=/usr/src/app \
     RAILS_ENV=production \
     NODE_ENV=production \
     BUNDLE_WITHOUT='development:test:mysql:aws:sandbox:ci:wkhtmltopdf' \
-    # Dummy values to enable `rake assets:precompile` without a real db
-    DATABASE_URL=nulldb://nohost \
-    SECRET_KEY_BASE=foo
+    BUNDLE_USER_HOME=/usr/src/app/tmp/bundle \
+    # Dummy value to enable `rake assets:precompile` without a real db
+    DATABASE_URL=nulldb://nohost
 
 # Create non-root user early
 RUN addgroup -g 3000 -S dmpgroup && \
@@ -22,16 +22,15 @@ RUN apk update && apk add --no-cache \
     build-base \
     musl-dev \
     postgresql16-dev \
+    yaml-dev \
+    libffi-dev \
     git \
-    nodejs=20.15.1-r0 \
+    nodejs~=24 \
     yarn \
     shared-mime-info \
-    tzdata \
-    ca-certificates
+    tzdata
 
-RUN apk upgrade --no-cache \
-    ca-certificates \
-    ca-certificates-bundle
+RUN apk upgrade --no-cache
 
 WORKDIR $INSTALL_PATH
 
@@ -54,16 +53,17 @@ COPY --chown=dmpuser:dmpgroup . $INSTALL_PATH
 # (tmp directory with correct permissions is required)
 RUN mkdir -p $INSTALL_PATH/tmp && chown -R dmpuser:dmpgroup $INSTALL_PATH/tmp
 USER dmpuser
-RUN bundle exec rake assets:precompile
+RUN SKIP_YARN_INSTALL=1 SECRET_KEY_BASE_DUMMY=1 bundle exec rake assets:precompile
 
 # Temporarily switch back to root user to delete /node_modules and tmp/*
 USER root
 RUN rm -rf ${INSTALL_PATH}/node_modules ${INSTALL_PATH}/tmp/*
 USER dmpuser
 
-FROM ruby:3.1.4-alpine AS app
+FROM ruby:3.4.13-alpine AS app
 
-ENV INSTALL_PATH=/usr/src/app
+ENV INSTALL_PATH=/usr/src/app \
+    BUNDLE_USER_HOME=/usr/src/app/tmp/bundle
 
 # Create non-root user with same UID/GID as builder
 RUN addgroup -g 3000 -S dmpgroup && \
@@ -102,9 +102,7 @@ RUN apk update && apk add --no-cache \
   && rm -rf /tmp/* \
   && apk del .build-deps
 
-RUN apk upgrade --no-cache \
-    ca-certificates \
-    ca-certificates-bundle
+RUN apk upgrade --no-cache
 
 WORKDIR $INSTALL_PATH
 
@@ -113,6 +111,8 @@ COPY --from=wkhtmltopdf /bin/wkhtmltopdf /usr/bin/wkhtmltopdf
 # Copy data for timezone and mime types from builder stage
 COPY --from=builder /usr/share/zoneinfo /usr/share/zoneinfo
 COPY --from=builder /usr/share/mime /usr/share/mime
+# Copy Bundler and its configuration from the builder stage
+COPY --from=builder /usr/local/bundle /usr/local/bundle
 # Copy application code from builder stage
 COPY --from=builder --chown=dmpuser:dmpgroup $INSTALL_PATH $INSTALL_PATH
 
@@ -141,15 +141,14 @@ USER dmpuser
 
 EXPOSE 3000
 
-HEALTHCHECK --interval=30s --timeout=5s --start-period=5s --retries=3 \
-    CMD wget -qO- ${BASE_URL}/api/v1/heartbeat || exit 1
-
 ENTRYPOINT ["/usr/bin/entrypoint.sh"]
 
 # nginx stage to serve static assets
 FROM nginx:1.31.10-alpine AS assets
 
 ENV INSTALL_PATH=/usr/src/app
+
+RUN apk upgrade --no-cache
 
 # Create non-root user
 RUN addgroup -g 3000 -S dmpgroup && \
