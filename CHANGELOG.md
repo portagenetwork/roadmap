@@ -1,5 +1,11 @@
 # Changelog
 
+## [Unreleased]
+
+### Dependency Updates
+
+ - build(deps): bump rack from 3.2.8 to 3.2.9 [#1517](https://github.com/portagenetwork/roadmap/pull/1517)
+
 ## [6.0.2+portage-6.0.1]
 
 ### Fixed
