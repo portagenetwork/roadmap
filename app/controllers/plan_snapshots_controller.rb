@@ -117,7 +117,7 @@ class PlanSnapshotsController < ApplicationController
       @snapshot.update!(tombstoned_at: Time.current, removal_reason: params.require(:removal_reason))
       DoiPublisherService.tombstone_snapshot_doi(
         @snapshot,
-        tombstone_url: tombstone_plan_snapshot_url(@plan, @snapshot.version)
+        tombstone_url: plan_snapshot_url(@plan, @snapshot.version)
       )
     end
   end
