@@ -396,6 +396,22 @@ RSpec.describe 'PlanSnapshotsController', type: :request do
         expect(enqueued_job[:args].first['_aj_globalid']).to include("PlanSnapshot/#{snapshot.id}")
       end
 
+      it 'rolls back and redirects without exposing DataCite errors when the DOI update fails' do
+        create(:identifier, identifiable: snapshot, value: 'https://doi.org/10.83996/snapshot-1')
+        ExternalApis::DataciteService.expects(:update_doi)
+                                     .raises(ExternalApis::DataciteService::Error, 'DataCite response details')
+        clear_enqueued_jobs
+
+        expect { subject }.not_to have_enqueued_job(PublishDoiJob)
+
+        expect(snapshot.reload.tombstoned_at).to be_nil
+        expect(snapshot.removal_reason).to be_nil
+        expect(response).to redirect_to(plan_snapshots_path(plan))
+        expect(flash[:alert]).to eq(
+          'Unable to remove version because the DOI status could not be updated. Please try again later.'
+        )
+      end
+
       context 'when removal_reason is missing' do
         let(:patch_params) { {} }
 

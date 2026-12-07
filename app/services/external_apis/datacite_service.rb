@@ -4,6 +4,17 @@ require 'cgi'
 module ExternalApis
   # This service provides an interface to the DataCite API
   class DataciteService < BaseService
+    # Raised when a DataCite request fails (API error, network failure, or missing configuration).
+    # `status` holds the HTTP status code when the failure came from an API response.
+    class Error < StandardError
+      attr_reader :status
+
+      def initialize(message = nil, status: nil)
+        super(message)
+        @status = status
+      end
+    end
+
     class << self
       def api_base_url
         Rails.configuration.x.datacite&.api_base_url || super
@@ -28,10 +39,10 @@ module ExternalApis
       # Mints a new DOI via DataCite REST API (POST /dois)
       def mint_doi(payload:)
         perform_request(:post, '/dois', payload)
-      rescue StandardError => e
+      rescue Error => e
         # Rescue 409 / already exists errors from prior timed-out attempts
         # to prevent minting again and instead save bare doi from payload to DB
-        if e.message.include?('409')
+        if e.status == 409
           payload_hash = if payload.is_a?(Hash)
                            payload
                          else
@@ -104,17 +115,27 @@ module ExternalApis
       private
 
       def perform_request(http_method, endpoint, payload)
-        raise 'DataCite integration is disabled or credentials missing.' unless active?
+        raise Error, 'DataCite integration is disabled or credentials missing.' unless active?
 
         url = "#{minting_base_url}#{endpoint}"
         response = HTTParty.public_send(http_method, url, request_body(payload))
 
-        raise "DataCite API Error [#{response.code}]: #{response.body}" unless response.success?
-
-        JSON.parse(response.body)
+        parse_response(response)
       rescue StandardError => e
         log_and_notify_error(e, "#{http_method.to_s.upcase} #{endpoint}")
-        raise
+        # Preserve existing DataCite errors and their HTTP status; wrap other
+        # request failures in a DataCite error while retaining their cause.
+        raise if e.is_a?(Error)
+
+        raise Error, "DataCite request failed: #{e.class}: #{e.message}"
+      end
+
+      def parse_response(response)
+        unless response.success?
+          raise Error.new("DataCite API Error [#{response.code}]: #{response.body}", status: response.code)
+        end
+
+        JSON.parse(response.body)
       end
 
       def request_body(payload)

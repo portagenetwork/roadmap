@@ -138,7 +138,7 @@ RSpec.describe ExternalApis::DataciteService, type: :service do
 
       it 'raises an error before sending a request' do
         expect { described_class.mint_doi(payload: payload) }
-          .to raise_error(StandardError, /disabled or credentials missing/)
+          .to raise_error(described_class::Error, /disabled or credentials missing/)
       end
     end
 
@@ -162,14 +162,18 @@ RSpec.describe ExternalApis::DataciteService, type: :service do
       end
 
       context 'when DataCite returns an error status' do
+        let(:payload) { { 'data' => { 'attributes' => { 'doi' => '10.83996/1234' } } } }
+
         before do
           stub_request(:post, "#{minting_base_url}/dois")
-            .to_return(status: 422, body: 'Unprocessable Entity')
+            .to_return(status: 422, body: 'Invalid DOI 409')
         end
 
-        it 're-raises the API error response' do
+        it 'raises the API error with its status' do
           expect { described_class.mint_doi(payload: payload) }
-            .to raise_error(StandardError, /DataCite API Error \[422\]/)
+            .to raise_error(described_class::Error, /DataCite API Error \[422\]/) { |error|
+              expect(error.status).to eq(422)
+            }
         end
       end
     end
@@ -191,6 +195,17 @@ RSpec.describe ExternalApis::DataciteService, type: :service do
       described_class.update_doi(doi_id: raw_doi_id, payload: payload)
 
       expect(put_stub).to have_been_requested
+    end
+
+    it 'wraps request timeouts while preserving the original cause' do
+      timeout = Net::ReadTimeout.new('timed out')
+      HTTParty.stubs(:put).raises(timeout)
+
+      expect { described_class.update_doi(doi_id: raw_doi_id, payload: payload) }
+        .to raise_error(described_class::Error, /DataCite request failed: Net::ReadTimeout/) { |error|
+          expect(error.cause).to eq(timeout)
+          expect(error.status).to be_nil
+        }
     end
   end
 end
