@@ -69,10 +69,9 @@ class PlanSnapshotsController < ApplicationController
       _('Version %{version} has been tombstoned and its DOI status has been updated to registered.'),
       version: @snapshot.version
     )
-  rescue ActionController::ParameterMissing, ActiveRecord::RecordInvalid, ActiveRecord::RecordNotSaved => e
+  rescue ActionController::ParameterMissing, ActiveRecord::RecordInvalid, ActiveRecord::RecordNotSaved,
+         ExternalApis::DataciteService::Error => e
     handle_tombstone_error(e)
-  rescue ExternalApis::DataciteService::Error => e
-    handle_tombstone_datacite_error(e)
   end
 
   private
@@ -126,15 +125,13 @@ class PlanSnapshotsController < ApplicationController
 
   def handle_tombstone_error(error)
     Rails.logger.error("Failed to tombstone snapshot ##{@snapshot.id}: #{error.message}")
-    redirect_to plan_snapshots_path(@plan),
-                alert: format(_('Unable to remove version: %{error}'), error: error.message)
+    redirect_to plan_snapshots_path(@plan), alert: tombstone_error_alert(error)
   end
 
-  def handle_tombstone_datacite_error(error)
-    Rails.logger.error("Failed to tombstone snapshot ##{@snapshot.id}: #{error.message}")
-    redirect_to plan_snapshots_path(@plan),
-                alert: _('Unable to remove version because the DOI status could not be updated. ' \
-                         'Please try again later.')
+  def tombstone_error_alert(error)
+    return failure_message(error.record, _('remove')) if error.is_a?(ActiveRecord::RecordInvalid)
+
+    _('Something went wrong. Unable to remove version. Please try again later.')
   end
 
   def authorize_plan
