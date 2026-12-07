@@ -362,6 +362,12 @@ RSpec.describe 'PlanSnapshotsController', type: :request do
     context 'when user is a super admin' do
       let(:user) { create(:user, :super_admin) }
 
+      before do
+        @scheme = create(:identifier_scheme, :datacite)
+        create(:identifier, identifiable: snapshot, value: 'https://doi.org/10.83996/snapshot-1',
+                            identifier_scheme: @scheme)
+      end
+
       it 'tombstones the snapshot and redirects with a notice' do
         DoiPublisherService.stubs(:tombstone_snapshot_doi)
 

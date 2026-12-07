@@ -9,7 +9,7 @@ class PlanSnapshotsController < ApplicationController
   JSON_GENERATION_ERROR_ATTRIBUTES = %i[rda_json extension_json].freeze
 
   before_action :set_plan
-  before_action :authorize_plan, except: %i[show]
+  before_action :authorize_plan, except: %i[show tombstone]
   before_action :set_snapshot, only: %i[show tombstone]
 
   # GET /plans/:plan_id/versions

@@ -18,7 +18,6 @@ class PlanSnapshotPolicy < ApplicationPolicy
   end
 
   def show?
-    return plan_readable?(record) unless record.is_a?(PlanSnapshot)
     return true if record.tombstoned? || public_snapshot_accessible?(record)
 
     plan_readable?(record.plan)
@@ -31,9 +30,8 @@ class PlanSnapshotPolicy < ApplicationPolicy
 
   def tombstone?
     return false unless user&.can_super_admin?
-    return true unless record.is_a?(PlanSnapshot)
 
-    record.publicly_visible? && !record.tombstoned?
+    public_snapshot_accessible?(record) && !record.tombstoned?
   end
 
   private

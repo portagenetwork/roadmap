@@ -35,18 +35,6 @@ RSpec.describe PlanSnapshotPolicy, type: :policy do
   end
 
   describe '#show?' do
-    context 'when user can read the plan' do
-      before do
-        create(:role, :commenter, plan: plan, user: user)
-      end
-
-      include_examples 'permits read access', :show
-    end
-
-    context 'when user cannot read the plan' do
-      include_examples 'forbids read access', :show
-    end
-
     context 'when record is a PlanSnapshot' do
       subject { described_class.new(user, snapshot) }
 
@@ -130,6 +118,12 @@ RSpec.describe PlanSnapshotPolicy, type: :policy do
 
     context 'when user is a super admin' do
       let(:user) { create(:user, :super_admin) }
+
+      before do
+        @scheme = create(:identifier_scheme, :datacite)
+        create(:identifier, identifiable: snapshot, value: 'https://doi.org/10.83996/snapshot-1',
+                            identifier_scheme: @scheme)
+      end
 
       it 'permits tombstoning an un-tombstoned public snapshot' do
         is_expected.to permit_action(:tombstone)
