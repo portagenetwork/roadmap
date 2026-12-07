@@ -407,9 +407,7 @@ RSpec.describe 'PlanSnapshotsController', type: :request do
         expect(snapshot.reload.tombstoned_at).to be_nil
         expect(snapshot.removal_reason).to be_nil
         expect(response).to redirect_to(plan_snapshots_path(plan))
-        expect(flash[:alert]).to eq(
-          'Unable to remove version because the DOI status could not be updated. Please try again later.'
-        )
+        expect(flash[:alert]).to eq('Something went wrong. Unable to remove version. Please try again later.')
       end
 
       context 'when removal_reason is missing' do
@@ -423,8 +421,31 @@ RSpec.describe 'PlanSnapshotsController', type: :request do
           snapshot.reload
           expect(snapshot.tombstoned_at).to be_nil
           expect(response).to redirect_to(plan_snapshots_path(plan))
-          expect(flash[:alert]).to include('Unable to remove version:')
+          expect(flash[:alert]).to eq('Something went wrong. Unable to remove version. Please try again later.')
         end
+      end
+
+      context 'when removal_reason is invalid' do
+        let(:removal_reason) { 'Invalid reason' }
+
+        it 'shows the removal reason validation message' do
+          subject
+
+          expect(snapshot.reload.tombstoned_at).to be_nil
+          expect(response).to redirect_to(plan_snapshots_path(plan))
+          expect(flash[:alert]).to include('Removal reason must be a valid reason for removal.')
+        end
+      end
+
+      it 'shows other validation errors using the standard failure message' do
+        snapshot.errors.add(:checksum, :invalid, message: 'internal validation details')
+        PlanSnapshot.any_instance.stubs(:update!).raises(ActiveRecord::RecordInvalid.new(snapshot))
+
+        subject
+
+        expect(snapshot.reload.tombstoned_at).to be_nil
+        expect(response).to redirect_to(plan_snapshots_path(plan))
+        expect(flash[:alert]).to include('Checksum internal validation details')
       end
     end
 

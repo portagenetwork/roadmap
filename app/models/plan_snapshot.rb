@@ -51,7 +51,9 @@ class PlanSnapshot < ApplicationRecord
   validate :rda_json_has_required_fields, on: :create, if: -> { plan&.snapshot_ready? }
   validate :extension_json_has_required_fields, on: :create, if: -> { plan&.snapshot_ready? }
   validate :snapshot_fields_immutable_after_create, on: :update
-  validates :removal_reason, inclusion: { in: TOMBSTONE_REASONS }, if: :tombstoned?
+  validates :removal_reason,
+            inclusion: { in: TOMBSTONE_REASONS, message: _('must be a valid reason for removal.') },
+            if: :tombstoned?
 
   # ==========
   # = Scopes =
