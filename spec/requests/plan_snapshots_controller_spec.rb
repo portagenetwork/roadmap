@@ -115,6 +115,7 @@ RSpec.describe 'PlanSnapshotsController', type: :request do
 
       before do
         sign_out(:user)
+        create(:identifier, identifiable: snapshot, value: 'https://doi.org/10.83996/snapshot-1')
         PlanSnapshots::FixityCheckService.stubs(:new).returns(stub(call: { status: :ok }))
       end
 

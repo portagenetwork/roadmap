@@ -11,7 +11,6 @@ class PlanSnapshotsController < ApplicationController
   before_action :set_plan
   before_action :authorize_plan, except: %i[show]
   before_action :set_snapshot, only: %i[show tombstone]
-  before_action :authorize_show, only: %i[show]
 
   # GET /plans/:plan_id/versions
   def index
@@ -25,6 +24,8 @@ class PlanSnapshotsController < ApplicationController
 
   # GET /plans/:plan_id/versions/:version
   def show
+    authorize @snapshot
+
     if @snapshot.tombstoned?
       render :tombstone, formats: [:html]
       return
@@ -74,12 +75,6 @@ class PlanSnapshotsController < ApplicationController
   end
 
   private
-
-  def authorize_show
-    return if @snapshot.tombstoned? || @snapshot.publicly_visible?
-
-    authorize_plan
-  end
 
   def create_snapshot_in_transaction
     @plan.with_lock do
