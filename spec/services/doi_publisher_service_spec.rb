@@ -9,12 +9,12 @@ RSpec.describe DoiPublisherService, type: :service do
   let(:snapshot) { create(:plan_snapshot, plan: plan, version: 2, created_at: 1.day.ago) }
 
   before do
-    create(:identifier_scheme, :datacite)
+    create(:identifier_scheme, :doi)
   end
 
   describe '.publish_snapshot_doi' do
-    context 'when datacite IdentifierScheme is missing' do
-      before { IdentifierScheme.find_by(name: 'datacite')&.destroy }
+    context 'when doi IdentifierScheme is missing' do
+      before { IdentifierScheme.find_by(name: 'doi')&.destroy }
 
       it 'raises an ActiveRecord::RecordNotFound error' do
         expect { described_class.publish_snapshot_doi(snapshot) }
@@ -24,7 +24,7 @@ RSpec.describe DoiPublisherService, type: :service do
 
     context 'when the snapshot has already been published' do
       let!(:existing_doi) do
-        create(:identifier, identifiable: snapshot, identifier_scheme: IdentifierScheme.datacite, value: 'https://doi.org/10.83996/existing-snapshot')
+        create(:identifier, identifiable: snapshot, identifier_scheme: IdentifierScheme.doi, value: 'https://doi.org/10.83996/existing-snapshot')
       end
 
       it 'returns the existing DOI value without making API requests' do
@@ -70,7 +70,7 @@ RSpec.describe DoiPublisherService, type: :service do
   describe '.update_canonical_and_relationships' do
     context 'when the plan already has a canonical DOI' do
       let!(:canonical_doi) do
-        create(:identifier, identifiable: plan, identifier_scheme: IdentifierScheme.datacite, value: 'https://doi.org/10.83996/canonical-1')
+        create(:identifier, identifiable: plan, identifier_scheme: IdentifierScheme.doi, value: 'https://doi.org/10.83996/canonical-1')
       end
 
       before do
@@ -80,7 +80,7 @@ RSpec.describe DoiPublisherService, type: :service do
 
       it 'reuses the existing canonical DOI and updates its relationships' do
         expect { described_class.update_canonical_and_relationships(snapshot) }
-          .not_to change { plan.identifiers.where(identifier_scheme: IdentifierScheme.datacite).count }
+          .not_to change { plan.identifiers.where(identifier_scheme: IdentifierScheme.doi).count }
 
         expect(a_request(:put, %r{/dois/10.83996%2Fcanonical-1})).to have_been_made
       end
@@ -88,10 +88,10 @@ RSpec.describe DoiPublisherService, type: :service do
   end
 
   describe '.previous_snapshot_doi' do
-    let(:datacite_scheme) { IdentifierScheme.datacite }
+    let(:doi_scheme) { IdentifierScheme.doi }
     let!(:snapshot_v1) { create(:plan_snapshot, plan: plan, version: 1) }
     let!(:snapshot_v1_doi) do
-      create(:identifier, identifiable: snapshot_v1, identifier_scheme: datacite_scheme, value: 'https://doi.org/10.83996/v1')
+      create(:identifier, identifiable: snapshot_v1, identifier_scheme: doi_scheme, value: 'https://doi.org/10.83996/v1')
     end
     let!(:snapshot_v2) { create(:plan_snapshot, plan: plan, version: 2) } # Private, no DOI
     let!(:snapshot_v3) { create(:plan_snapshot, plan: plan, version: 3) }

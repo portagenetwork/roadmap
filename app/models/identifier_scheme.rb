@@ -66,7 +66,7 @@ class IdentifierScheme < ApplicationRecord
     super(value&.downcase&.gsub(/[^a-z|_]/, ''))
   end
 
-  def self.datacite
-    find_by!(name: 'datacite')
+  def self.doi
+    find_by!(name: 'doi')
   end
 end
