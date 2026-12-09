@@ -10,6 +10,8 @@
 #  extension_json    :jsonb            not null
 #  fixity_checked_at :datetime
 #  rda_json          :jsonb            not null
+#  removal_reason    :integer
+#  tombstoned_at     :datetime
 #  version           :integer          not null
 #  visibility        :integer          default(0), not null
 #  created_at        :datetime         not null
@@ -35,11 +37,24 @@ class PlanSnapshot < ApplicationRecord
     privately_visible: _('private')
   }.freeze
 
+  REMOVAL_REASON_MESSAGES = {
+    'formal_retraction' => 'Formal retraction',
+    'erroneous_registration' => 'Erroneous registration',
+    'sensitive_data_issue' => 'Sensitive data issue',
+    'copyright_or_licensing_issue' => 'Copyright or licensing issue'
+  }.freeze
+
   # ==============
   # = Attributes =
   # ==============
 
   enum :visibility, %i[privately_visible publicly_visible]
+  enum :removal_reason, {
+    formal_retraction: 0,
+    erroneous_registration: 1,
+    sensitive_data_issue: 2,
+    copyright_or_licensing_issue: 3
+  }, prefix: true
 
   # ================
   # = Associations =
@@ -106,6 +121,12 @@ class PlanSnapshot < ApplicationRecord
 
   def self.next_version_for_plan(plan)
     (where(plan_id: plan.id).maximum(:version) || 0) + 1
+  end
+
+  def removal_reason_message
+    return nil if removal_reason.blank?
+
+    REMOVAL_REASON_MESSAGES[removal_reason]
   end
 
   private_class_method :next_version_for_plan

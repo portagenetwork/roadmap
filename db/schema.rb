@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_10_26_193912) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_09_190514) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -491,6 +491,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_26_193912) do
     t.datetime "fixity_checked_at", precision: nil
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.datetime "tombstoned_at"
+    t.integer "removal_reason"
     t.index ["fixity_checked_at"], name: "index_plan_snapshots_on_fixity_checked_at"
     t.index ["plan_id", "version"], name: "index_plan_snapshots_on_plan_id_and_version", unique: true
     t.index ["plan_id"], name: "index_plan_snapshots_on_plan_id"
