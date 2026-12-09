@@ -22,9 +22,7 @@ RSpec.describe ExternalApis::DataciteService, type: :service do
                 { descriptionType: 'Abstract', description: 'Explicit abstract text.' }
               ],
               types: { resourceTypeGeneral: 'Software' },
-              dates: [
-                { date: '2023-05-12', dateType: 'Issued' }
-              ]
+              registered: '2023-05-12'
             }
           }
         }.to_json
@@ -48,50 +46,6 @@ RSpec.describe ExternalApis::DataciteService, type: :service do
         empty_json = { data: {} }.to_json
 
         expect(described_class.parse_attributes(empty_json, doi)).to be_nil
-      end
-    end
-  end
-
-  describe 'release_date extraction' do
-    context 'when an Issued date is present in the dates array' do
-      let(:issued_date_json) do
-        {
-          data: {
-            attributes: {
-              titles: [{ title: 'Issued Date Test' }],
-              dates: [
-                { date: '2021-01-01', dateType: 'Created' },
-                { date: '2022-03-15', dateType: 'Issued' }
-              ]
-            }
-          }
-        }.to_json
-      end
-
-      it 'extracts the Issued date for release_date' do
-        result = described_class.parse_attributes(issued_date_json, doi)
-
-        expect(result[:release_date]).to eq('2022-03-15')
-      end
-    end
-
-    context 'when no Issued date is present in dates or dates array is missing' do
-      let(:no_issued_date_json) do
-        {
-          data: {
-            attributes: {
-              titles: [{ title: 'No Issued Date Test' }],
-              dates: [{ date: '2021-01-01', dateType: 'Created' }],
-              registered: '2023-05-12'
-            }
-          }
-        }.to_json
-      end
-
-      it 'returns nil for release_date without falling back to another date' do
-        result = described_class.parse_attributes(no_issued_date_json, doi)
-
-        expect(result[:release_date]).to be_nil
       end
     end
   end
@@ -184,7 +138,7 @@ RSpec.describe ExternalApis::DataciteService, type: :service do
 
       it 'raises an error before sending a request' do
         expect { described_class.mint_doi(payload: payload) }
-          .to raise_error(StandardError, /disabled or credentials missing/)
+          .to raise_error(described_class::Error, /disabled or credentials missing/)
       end
     end
 
@@ -208,14 +162,18 @@ RSpec.describe ExternalApis::DataciteService, type: :service do
       end
 
       context 'when DataCite returns an error status' do
+        let(:payload) { { 'data' => { 'attributes' => { 'doi' => '10.83996/1234' } } } }
+
         before do
           stub_request(:post, "#{minting_base_url}/dois")
-            .to_return(status: 422, body: 'Unprocessable Entity')
+            .to_return(status: 422, body: 'Invalid DOI 409')
         end
 
-        it 're-raises the API error response' do
+        it 'raises the API error with its status' do
           expect { described_class.mint_doi(payload: payload) }
-            .to raise_error(StandardError, /DataCite API Error \[422\]/)
+            .to raise_error(described_class::Error, /DataCite API Error \[422\]/) { |error|
+              expect(error.status).to eq(422)
+            }
         end
       end
     end
@@ -237,6 +195,17 @@ RSpec.describe ExternalApis::DataciteService, type: :service do
       described_class.update_doi(doi_id: raw_doi_id, payload: payload)
 
       expect(put_stub).to have_been_requested
+    end
+
+    it 'wraps request timeouts while preserving the original cause' do
+      timeout = Net::ReadTimeout.new('timed out')
+      HTTParty.stubs(:put).raises(timeout)
+
+      expect { described_class.update_doi(doi_id: raw_doi_id, payload: payload) }
+        .to raise_error(described_class::Error, /DataCite request failed: Net::ReadTimeout/) { |error|
+          expect(error.cause).to eq(timeout)
+          expect(error.status).to be_nil
+        }
     end
   end
 end

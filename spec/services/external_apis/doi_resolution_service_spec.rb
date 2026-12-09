@@ -14,9 +14,7 @@ RSpec.describe ExternalApis::DoiResolutionService, type: :service do
       titles: [{ title: 'DataCite Document' }],
       descriptions: [{ description: 'DataCite Abstract' }],
       types: { resourceTypeGeneral: 'Dataset' },
-      dates: [
-        { date: '2021-05-12', dateType: 'Issued' }
-      ]
+      registered: '2021-05-12'
     } } }.to_json
   end
 

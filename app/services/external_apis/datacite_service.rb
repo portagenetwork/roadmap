@@ -4,6 +4,17 @@ require 'cgi'
 module ExternalApis
   # This service provides an interface to the DataCite API
   class DataciteService < BaseService
+    # Raised when a DataCite request fails (API error, network failure, or missing configuration).
+    # `status` holds the HTTP status code when the failure came from an API response.
+    class Error < StandardError
+      attr_reader :status
+
+      def initialize(message = nil, status: nil)
+        super(message)
+        @status = status
+      end
+    end
+
     class << self
       def api_base_url
         Rails.configuration.x.datacite&.api_base_url || super
@@ -28,10 +39,10 @@ module ExternalApis
       # Mints a new DOI via DataCite REST API (POST /dois)
       def mint_doi(payload:)
         perform_request(:post, '/dois', payload)
-      rescue StandardError => e
+      rescue Error => e
         # Rescue 409 / already exists errors from prior timed-out attempts
         # to prevent minting again and instead save bare doi from payload to DB
-        if e.message.include?('409')
+        if e.status == 409
           payload_hash = if payload.is_a?(Hash)
                            payload
                          else
@@ -64,9 +75,7 @@ module ExternalApis
 
         # If an abstract hash was found, extract its text content.
         # Otherwise, fall back to the very first text item in the array
-        target_description = abstract&.dig(:description) || descriptions.first&.dig(:description)
-
-        ExternalApis::DoiResolutionService.sanitize_and_normalize_description(target_description)
+        abstract ? abstract[:description] : descriptions.dig(0, :description)
       end
 
       def execute_api_get(clean_doi)
@@ -88,8 +97,9 @@ module ExternalApis
           title: attributes.dig(:titles, 0, :title),
           description: extract_description(attributes),
           output_type: ResearchOutput.output_type_from_datacite(attributes.dig(:types, :resourceTypeGeneral)),
-          # Strictly use the 'Issued' date type. If unavailable, leave release_date nil
-          release_date: extract_issued_date(attributes),
+          # There are various types of release dates available, but few return full dates (YYYY-MM-DD)
+          # registered release dates provide the exact date the DOI became findable
+          release_date: attributes[:registered],
           doi: clean_doi
         }
       end
@@ -104,24 +114,28 @@ module ExternalApis
 
       private
 
-      def extract_issued_date(attributes)
-        dates = attributes[:dates] || []
-        issued_entry = dates.find { |d| d[:dateType]&.casecmp?('issued') }
-        issued_entry&.dig(:date)
-      end
-
       def perform_request(http_method, endpoint, payload)
-        raise 'DataCite integration is disabled or credentials missing.' unless active?
+        raise Error, 'DataCite integration is disabled or credentials missing.' unless active?
 
         url = "#{minting_base_url}#{endpoint}"
         response = HTTParty.public_send(http_method, url, request_body(payload))
 
-        raise "DataCite API Error [#{response.code}]: #{response.body}" unless response.success?
-
-        JSON.parse(response.body)
+        parse_response(response)
       rescue StandardError => e
         log_and_notify_error(e, "#{http_method.to_s.upcase} #{endpoint}")
-        raise
+        # Preserve existing DataCite errors and their HTTP status; wrap other
+        # request failures in a DataCite error while retaining their cause.
+        raise if e.is_a?(Error)
+
+        raise Error, "DataCite request failed: #{e.class}: #{e.message}"
+      end
+
+      def parse_response(response)
+        unless response.success?
+          raise Error.new("DataCite API Error [#{response.code}]: #{response.body}", status: response.code)
+        end
+
+        JSON.parse(response.body)
       end
 
       def request_body(payload)
