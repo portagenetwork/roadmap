@@ -33,7 +33,8 @@ when 'Org'
 when 'Contributor', 'User'
   if contributor.is_a?(User)
     formatted_name = [contributor.surname, contributor.firstname].reject(&:blank?).join(', ')
-    json.name formatted_name.presence || contributor.email
+    # Use contributor email when username is generic ('First name, Last name')
+    json.name contributor.generic_name? ? contributor.email : (formatted_name.presence || contributor.email)
   elsif contributor.is_a?(Contributor) && contributor.roles.to_i.positive?
     json.name contributor.name
 
