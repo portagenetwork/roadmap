@@ -12,7 +12,6 @@ module Api
       INVALID_JSON_ERR = _('Invalid JSON')
 
       def initialize(json:, caller:, api_version: :v1)
-        @json = json
         # NOTE: For v2, @caller is currently always a User.
         # - Revist this logic when v2 client credentials flow is implemented
         @caller = caller
@@ -116,16 +115,6 @@ module Api
         return unless v1_api?
 
         { errors: NO_ORG_ERR, status: :bad_request } unless plan.org.present?
-      end
-
-      # If the contact's org could not be determined, then fetch the matches to return to the
-      # caller
-      def find_matching_orgs(plan:, json:)
-        return [] unless plan.present? && json.is_a?(Hash) && json[:name].present?
-
-        name = json[:name].downcase.split('(').first
-        matches = Org.where(managed: true).search(name)
-        matches.any? ? matches.map(&:name) : []
       end
 
       def set_plan_org(plan:, owner:)
