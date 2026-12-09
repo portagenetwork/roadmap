@@ -21,7 +21,6 @@ module Api
         assign_services
       end
 
-      # rubocop:disable Metrics/CyclomaticComplexity
       def call
         # Do a pass through the raw JSON and check to make sure all required fields
         # were present. If not, return the specific errors
@@ -47,19 +46,21 @@ module Api
         # Skip if this is an existing DMP
         return { errors: EXISTS_ERR, status: :bad_request } unless plan.new_record?
 
-        # If we cannot save for some reason then return an error
+        save_and_attach_owner(plan: plan, owner: owner)
+      rescue JSON::ParserError
+        { errors: [INVALID_JSON_ERR], status: :bad_request }
+      end
+
+      private
+
+      def save_and_attach_owner(plan:, owner:)
         plan = @persistence_service.safe_save(plan: plan)
         return { errors: SAVE_ERR, status: :internal_server_error } if plan.new_record?
 
         # Attach the Owner to the Plan and notify/invite as appropriate
         attach_and_notify_owner(plan: plan, owner: owner)
         { plan: plan }
-      rescue JSON::ParserError
-        { errors: [INVALID_JSON_ERR], status: :bad_request }
       end
-      # rubocop:enable Metrics/CyclomaticComplexity
-
-      private
 
       # Every other version shares the v2 request format, deserialization and persistence
       def v1_api?
@@ -149,19 +150,11 @@ module Api
         plan.add_user!(owner.id, :creator)
       end
 
-      # rubocop:disable Metrics/AbcSize
       def invite_contributor(contributor:)
         return nil unless contributor.present?
 
         # If the user was not found, invite them and attach any know identifiers
-        names = contributor.name&.split || ['']
-        firstname = names.length > 1 ? names.first : nil
-        surname = names.length > 1 ? names.last : names.first
-        user = User.invite!({ email: contributor.email,
-                              firstname: firstname,
-                              surname: surname,
-                              org: contributor.org }, @caller)
-
+        user = invite_user(contributor: contributor)
         contributor.identifiers.each do |id|
           user.identifiers << Identifier.new(
             identifier_scheme: id.identifier_scheme, value: id.value
@@ -169,7 +162,16 @@ module Api
         end
         user
       end
-      # rubocop:enable Metrics/AbcSize
+
+      def invite_user(contributor:)
+        names = contributor.name&.split || ['']
+        firstname = names.length > 1 ? names.first : nil
+        surname = names.length > 1 ? names.last : names.first
+        User.invite!({ email: contributor.email,
+                       firstname: firstname,
+                       surname: surname,
+                       org: contributor.org }, @caller)
+      end
     end
   end
 end
