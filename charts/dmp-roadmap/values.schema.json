@@ -1198,6 +1198,13 @@
               "title": "dataciteMintingBaseUrl",
               "type": "string"
             },
+            "dataciteShoulder": {
+              "default": "",
+              "description": "Prefix for DataCite DOI minting",
+              "required": [],
+              "title": "dataciteShoulder",
+              "type": "string"
+            },
             "defaultFunderId": {
               "default": 8,
               "description": "Default funder ID",
@@ -1336,6 +1343,7 @@
             "baseUrl",
             "rollbarEnv",
             "dataciteMintingBaseUrl",
+            "dataciteShoulder",
             "railsLogToStdout",
             "railsServeStaticFiles",
             "railsSkipAssetCompilation",
