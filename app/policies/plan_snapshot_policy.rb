@@ -1,26 +1,46 @@
 # frozen_string_literal: true
 
 # Security rules for plan_snapshots
-# - NOTE: Rather than the plan_snapshot itself,
-#   here we are using @record == plan_snapshot.plan.
 class PlanSnapshotPolicy < ApplicationPolicy
+  # Guests are allowed only when the record is a snapshot, so that
+  # show? can grant access to publicly visible or tombstoned ones.
+  def initialize(user, record)
+    if record.is_a?(PlanSnapshot)
+      @user = user
+      @record = record
+    else
+      super
+    end
+  end
+
   def index?
-    plan_readable_by_user?
+    plan_readable?(record)
   end
 
   def show?
-    plan_readable_by_user?
+    return true if record.tombstoned? || public_snapshot_accessible?(record)
+
+    plan_readable?(record.plan)
   end
 
   # @record is the underlying plan
   def create?
-    @record.administerable_by?(@user.id)
+    record.administerable_by?(user&.id)
+  end
+
+  def tombstone?
+    return false unless user&.can_super_admin?
+
+    public_snapshot_accessible?(record) && !record.tombstoned?
   end
 
   private
 
-  # @record is the underlying plan
-  def plan_readable_by_user?
-    @record.readable_by?(@user.id)
+  def plan_readable?(plan)
+    user.present? && plan.readable_by?(user.id)
+  end
+
+  def public_snapshot_accessible?(snapshot)
+    snapshot.publicly_visible? && snapshot.identifier.present?
   end
 end
