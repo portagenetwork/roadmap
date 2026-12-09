@@ -15,10 +15,9 @@ class HomeController < ApplicationController
   # Is this the desired behavior?
   def index
     if user_signed_in?
-      name = current_user.name(false)
       # The RolesController defaults the firstname and surname (both required fields)
       # to 'FirstName' and 'Surname' when a plan is shared with an unknown user
-      if name == 'First Name Surname'
+      if current_user.generic_name?
         redirect_to edit_user_registration_path
       else
         redirect_to plans_url

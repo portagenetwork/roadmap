@@ -8,6 +8,12 @@ RSpec.describe DoiPublisherService, type: :service do
   let(:plan) { create(:plan, :snapshot_ready) }
   let(:snapshot) { create(:plan_snapshot, plan: plan, version: 2, created_at: 1.day.ago) }
   let(:shoulder) { '10.83996' }
+  let(:org) do
+    create(
+      :org,
+      name: 'Digital Research Alliance of Canada'
+    )
+  end
 
   before do
     Rails.configuration.x.datacite.stubs(:shoulder).returns(shoulder)
@@ -158,6 +164,57 @@ RSpec.describe DoiPublisherService, type: :service do
     it 'returns nil when no prior snapshots have a DOI' do
       result = described_class.send(:previous_snapshot_doi, snapshot_v1)
       expect(result).to be_nil
+    end
+  end
+
+  describe 'creator naming in DataCite payload' do
+    def extract_creator_names(request_body)
+      parsed = JSON.parse(request_body)
+      creators = parsed.dig('data', 'attributes', 'creators') || []
+      creators.map { |creator| creator['name'] }
+    end
+
+    it 'falls back to user email when creator name is generic' do
+      captured_bodies = []
+      stub_request(:post, %r{/dois\z}).to_return do |req|
+        captured_bodies << req.body
+        body = JSON.parse(req.body)
+        requested_doi = body.dig('data', 'attributes', 'doi')
+        { status: 201, body: { data: { id: requested_doi, type: 'dois' } }.to_json }
+      end
+
+      user = create(:user, org: org, firstname: 'First name', surname: 'Last name', email: 'placeholder@example.org')
+      create(:role, :creator, plan: plan, user: user)
+
+      described_class.publish_snapshot_doi(snapshot)
+
+      creator_names = captured_bodies.flat_map { |body| extract_creator_names(body) }
+
+      expect(creator_names).to include('placeholder@example.org')
+      expect(creator_names).not_to include(false, 'Last name, First name')
+    end
+
+    it 'uses formatted name when creator name is not generic' do
+      captured_bodies = []
+      stub_request(:post, %r{/dois\z}).to_return do |req|
+        captured_bodies << req.body
+        body = JSON.parse(req.body)
+        requested_doi = body.dig('data', 'attributes', 'doi')
+        { status: 201, body: { data: { id: requested_doi, type: 'dois' } }.to_json }
+      end
+
+      generic_user = create(:user, org: org, firstname: 'First name', surname: 'Last name',
+                                   email: 'creator1@example.org')
+      real_user = create(:user, org: org, firstname: 'Jane', surname: 'Doe', email: 'creator2@example.org')
+      create(:role, :creator, plan: plan, user: generic_user)
+      create(:role, :creator, plan: plan, user: real_user)
+
+      described_class.publish_snapshot_doi(snapshot)
+
+      creator_names = captured_bodies.flat_map { |body| extract_creator_names(body) }
+
+      expect(creator_names).to include('creator1@example.org', 'Doe, Jane')
+      expect(creator_names).not_to include(false, 'Last name, First name')
     end
   end
 end
