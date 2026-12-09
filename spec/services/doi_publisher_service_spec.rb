@@ -7,8 +7,10 @@ RSpec.describe DoiPublisherService, type: :service do
 
   let(:plan) { create(:plan, :snapshot_ready) }
   let(:snapshot) { create(:plan_snapshot, plan: plan, version: 2, created_at: 1.day.ago) }
+  let(:shoulder) { '10.83996' }
 
   before do
+    Rails.configuration.x.datacite.stubs(:shoulder).returns(shoulder)
     create(:identifier_scheme, :doi)
   end
 
@@ -33,8 +35,6 @@ RSpec.describe DoiPublisherService, type: :service do
     end
 
     context 'when minting a snapshot DOI' do
-      let(:shoulder) { Rails.configuration.x.datacite.shoulder }
-
       before do
         stub_request(:post, %r{/dois\z})
           .to_return do |req|
@@ -52,8 +52,6 @@ RSpec.describe DoiPublisherService, type: :service do
     end
 
     context 'when DataCite returns 409 Conflict (DOI already minted on previous failed attempt)' do
-      let(:shoulder) { Rails.configuration.x.datacite.shoulder }
-
       before do
         stub_request(:post, %r{/dois\z})
           .to_return(status: 409, body: { errors: [{ title: 'DOI already exists' }] }.to_json)

@@ -13,4 +13,4 @@ Rails.configuration.x.datacite.hosting_institution_identifier = 'https://ror.org
 
 Rails.configuration.x.datacite.repository_id = Rails.configuration.x.sealed_secrets.datacite_repository_id
 Rails.configuration.x.datacite.password      = Rails.configuration.x.sealed_secrets.datacite_password
-Rails.configuration.x.datacite.shoulder      = ENV.fetch('DATACITE_SHOULDER', '10.83996')
+Rails.configuration.x.datacite.shoulder      = ENV.fetch('DATACITE_SHOULDER', nil)
