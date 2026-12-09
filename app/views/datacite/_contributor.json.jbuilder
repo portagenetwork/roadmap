@@ -33,7 +33,11 @@ when 'Org'
 when 'Contributor', 'User'
   if contributor.is_a?(User)
     formatted_name = [contributor.surname, contributor.firstname].reject(&:blank?).join(', ')
-    json.name formatted_name.presence || contributor.email
+    normalized_name = formatted_name.to_s.strip
+    placeholder = normalized_name.casecmp?('First name Last name') ||
+                  normalized_name.casecmp?('First Name Surname')
+
+    json.name(placeholder || normalized_name.blank?) ? contributor.email : normalized_name
   elsif contributor.is_a?(Contributor) && contributor.roles.to_i.positive?
     json.name contributor.name
 
