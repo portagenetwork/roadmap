@@ -19,6 +19,12 @@ RSpec.describe 'PlanSnapshotsController', type: :request do
     create(:role, role, plan: plan, user: user)
   end
 
+  def assert_redirected_to_landing_or_tombstone
+    return unless response.redirect?
+
+    raise "Redirected to #{response.location} | flash: #{flash.to_h.inspect}"
+  end
+
   shared_examples 'an authorized request' do
     it 'returns 200 OK' do
       subject
@@ -74,16 +80,13 @@ RSpec.describe 'PlanSnapshotsController', type: :request do
         PlanSnapshots::FixityCheckService.stubs(:new).returns(stub(call: { status: :ok }))
       end
 
-      it 'defaults to JSON when no format is provided' do
+      it 'renders the HTML landing page by default' do
         subject
 
-        expect(request_path).to end_with("/plans/#{plan.id}/versions/#{snapshot.version}")
+        assert_redirected_to_landing_or_tombstone
         expect(response).to have_http_status(:ok)
-        expect(response.media_type).to eq('application/json')
+        expect(response.media_type).to eq('text/html')
       end
-
-      include_examples 'an authorized request'
-      include_examples 'returns snapshot json'
 
       context 'when requesting JSON explicitly' do
         let(:request_path) { plan_snapshot_path(plan, snapshot, format: :json) }
@@ -107,19 +110,63 @@ RSpec.describe 'PlanSnapshotsController', type: :request do
       end
     end
 
-    context 'when fixity check fails' do
-      before do
-        authorize_as(:administrator)
+    context 'when snapshot is publicly_visible and user is unauthenticated' do
+      let(:snapshot) { create(:plan_snapshot, plan: plan, visibility: 'publicly_visible') }
 
+      before do
+        sign_out(:user)
+        create(:identifier, identifiable: snapshot, value: 'https://doi.org/10.83996/snapshot-1')
+        PlanSnapshots::FixityCheckService.stubs(:new).returns(stub(call: { status: :ok }))
+      end
+
+      it 'allows viewing the HTML landing page without signing in' do
+        subject
+
+        assert_redirected_to_landing_or_tombstone
+        expect(response).to have_http_status(:ok)
+        expect(response.media_type).to eq('text/html')
+      end
+    end
+
+    context 'when snapshot is tombstoned' do
+      let(:snapshot) do
+        create(:plan_snapshot, plan: plan, tombstoned_at: Time.current, removal_reason: 'sensitive_data_issue')
+      end
+
+      before { sign_out(:user) }
+
+      it 'renders the HTML tombstone page without running fixity checks' do
+        PlanSnapshots::FixityCheckService.expects(:new).never
+
+        subject
+
+        assert_redirected_to_landing_or_tombstone
+        expected_contributor = snapshot.contributors.first.name
+
+        expect(response).to have_http_status(:ok)
+        expect(response.media_type).to eq('text/html')
+        expect(response.body).to include('This version is no longer available')
+        expect(response.body).to include('Sensitive data issue')
+        expect(response.body).to include(snapshot.title.presence || plan.title)
+        expect(response.body).to include(expected_contributor)
+        expect(response.body).to include(plan.org.name)
+      end
+    end
+
+    context 'when fixity check fails' do
+      let(:snapshot) { create(:plan_snapshot, plan: plan) }
+
+      before do
+        authorize_as(:commenter)
         PlanSnapshots::FixityCheckService
           .stubs(:new)
           .returns(stub(call: { status: :failed, error: 'corrupt' }))
       end
 
-      it 'returns unprocessable entity' do
+      it 'returns unprocessable content' do
         subject
 
-        expect(response).to have_http_status(:unprocessable_entity)
+        expect(response).to have_http_status(:unprocessable_content)
         expect(json['error']).to be_present
       end
     end
@@ -301,6 +348,125 @@ RSpec.describe 'PlanSnapshotsController', type: :request do
 
         expect(response).to redirect_to(plans_url)
       end
+    end
+  end
+
+  describe 'PATCH /plans/:plan_id/versions/:version/tombstone' do
+    let(:snapshot) { create(:plan_snapshot, plan: plan, visibility: 'publicly_visible') }
+    let(:request_path) { tombstone_plan_snapshot_path(plan, snapshot) }
+    let(:removal_reason) { 'formal_retraction' }
+    let(:patch_params) { { removal_reason: removal_reason } }
+
+    subject { patch request_path, params: patch_params }
+
+    context 'when user is a super admin' do
+      let(:user) { create(:user, :super_admin) }
+
+      before do
+        @scheme = create(:identifier_scheme, :doi)
+        create(:identifier, identifiable: snapshot, value: 'https://doi.org/10.83996/snapshot-1',
+                            identifier_scheme: @scheme)
+      end
+
+      it 'tombstones the snapshot and redirects with a notice' do
+        DoiPublisherService.stubs(:tombstone_snapshot_doi)
+
+        subject
+
+        snapshot.reload
+        expect(snapshot.tombstoned_at).to be_present
+        expect(snapshot.removal_reason).to eq('formal_retraction')
+        expect(response).to redirect_to(plan_snapshots_path(plan))
+        expect(flash[:notice]).to eq(
+          "Version #{snapshot.version} has been tombstoned and its DOI status has been updated to registered."
+        )
+      end
+
+      it 'enqueues PublishDoiJob when snapshot has an identifier and plan has a dmp_id' do
+        clear_enqueued_jobs
+        Plan.any_instance.stubs(:dmp_id).returns('https://doi.org/10.83996/plan-1')
+        DoiPublisherService.stubs(:tombstone_snapshot_doi)
+
+        expect do
+          subject
+        end.to have_enqueued_job(PublishDoiJob)
+
+        enqueued_job = ActiveJob::Base.queue_adapter.enqueued_jobs.last
+        expect(enqueued_job[:args].first['_aj_globalid']).to include("PlanSnapshot/#{snapshot.id}")
+      end
+
+      it 'rolls back and redirects without exposing DataCite errors when the DOI update fails' do
+        ExternalApis::DataciteService.expects(:update_doi)
+                                     .raises(ExternalApis::DataciteService::Error, 'DataCite response details')
+        clear_enqueued_jobs
+
+        expect { subject }.not_to have_enqueued_job(PublishDoiJob)
+
+        expect(snapshot.reload.tombstoned_at).to be_nil
+        expect(snapshot.removal_reason).to be_nil
+        expect(response).to redirect_to(plan_snapshots_path(plan))
+        expect(flash[:alert]).to eq('Something went wrong. Unable to remove version. Please try again later.')
+      end
+
+      context 'when removal_reason is missing' do
+        let(:patch_params) { {} }
+
+        it 'does not tombstone the snapshot and redirects with an alert' do
+          DoiPublisherService.stubs(:tombstone_snapshot_doi)
+
+          subject
+
+          snapshot.reload
+          expect(snapshot.tombstoned_at).to be_nil
+          expect(response).to redirect_to(plan_snapshots_path(plan))
+          expect(flash[:alert]).to eq('Something went wrong. Unable to remove version. Please try again later.')
+        end
+      end
+
+      context 'when removal_reason is invalid' do
+        let(:removal_reason) { 'invalid_reason' }
+
+        it 'shows the removal reason validation message' do
+          subject
+
+          expect(snapshot.reload.tombstoned_at).to be_nil
+          expect(response).to redirect_to(plan_snapshots_path(plan))
+          expect(flash[:alert]).to include('Removal reason must be a valid reason for removal.')
+        end
+      end
+
+      it 'shows other validation errors using the standard failure message' do
+        snapshot.errors.add(:checksum, :invalid, message: 'internal validation details')
+        PlanSnapshot.any_instance.stubs(:update!).raises(ActiveRecord::RecordInvalid.new(snapshot))
+
+        subject
+
+        expect(snapshot.reload.tombstoned_at).to be_nil
+        expect(response).to redirect_to(plan_snapshots_path(plan))
+        expect(flash[:alert]).to include('Checksum internal validation details')
+      end
+    end
+
+    context 'when user is a plan administrator but not a super admin' do
+      before { authorize_as(:administrator) }
+
+      it 'does not tombstone the snapshot' do
+        subject
+
+        expect(snapshot.reload.tombstoned_at).to be_nil
+      end
+
+      include_examples 'an unauthorized request'
+    end
+
+    context 'when unauthorized' do
+      it 'does not tombstone the snapshot' do
+        subject
+
+        expect(snapshot.reload.tombstoned_at).to be_nil
+      end
+
+      include_examples 'an unauthorized request'
     end
   end
 end
