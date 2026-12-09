@@ -322,9 +322,9 @@ class Plan < ApplicationRecord
   # = Public instance methods =
   # ===========================
 
-  # Returns the canonical DataCite DOI identifier for the plan
+  # Returns the canonical DOI identifier for the plan
   def dmp_id
-    identifiers.find_by(identifier_scheme: IdentifierScheme.datacite)
+    identifiers.find_by(identifier_scheme: IdentifierScheme.doi)
   end
 
   ##

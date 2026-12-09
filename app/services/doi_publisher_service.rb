@@ -54,11 +54,11 @@ class DoiPublisherService
     end
 
     def mint_canonical_doi(plan, snapshot)
-      datacite_scheme = IdentifierScheme.datacite
+      doi_scheme = IdentifierScheme.doi
       doi_url = canonical_doi_url_for(plan)
 
       # Return if local record already exists
-      existing_id = plan.identifiers.find_by(identifier_scheme: datacite_scheme, value: doi_url)
+      existing_id = plan.identifiers.find_by(identifier_scheme: doi_scheme, value: doi_url)
       return existing_id if existing_id.present?
 
       payload = datacite_payload(
@@ -71,17 +71,17 @@ class DoiPublisherService
       final_doi_url = mint_and_normalize_doi(
         payload: payload,
         explicit_doi_url: doi_url,
-        scheme: datacite_scheme
+        scheme: doi_scheme
       )
 
       plan.identifiers.find_or_create_by!(
-        identifier_scheme: datacite_scheme,
+        identifier_scheme: doi_scheme,
         value: final_doi_url
       )
     end
 
     def mint_snapshot_doi(plan:, snapshot:, canonical_doi:, previous_doi:)
-      datacite_scheme = IdentifierScheme.datacite
+      doi_scheme = IdentifierScheme.doi
       doi_url = snapshot_doi_url_for(snapshot)
 
       return snapshot.identifier if snapshot.identifier.present? && snapshot.identifier.value == doi_url
@@ -98,11 +98,11 @@ class DoiPublisherService
       final_doi_url = mint_and_normalize_doi(
         payload: payload,
         explicit_doi_url: doi_url,
-        scheme: datacite_scheme
+        scheme: doi_scheme
       )
 
       snapshot.identifier || snapshot.create_identifier!(
-        identifier_scheme: datacite_scheme,
+        identifier_scheme: doi_scheme,
         value: final_doi_url
       )
     end
