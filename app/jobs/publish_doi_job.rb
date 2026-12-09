@@ -4,8 +4,9 @@
 class PublishDoiJob < ApplicationJob
   queue_as :default
 
-  retry_on HTTParty::Error, Net::OpenTimeout, Net::ReadTimeout, Errno::ECONNRESET, SocketError,
-           wait: :exponentially_longer, attempts: 3
+  retry_on(*ExternalApis::DataciteService::RETRYABLE_ERRORS,
+           ExternalApis::DataciteService::TransientError,
+           wait: :polynomially_longer, attempts: 3)
 
   def perform(snapshot)
     return unless snapshot&.persisted? && snapshot.publicly_visible?
