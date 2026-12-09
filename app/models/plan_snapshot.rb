@@ -84,6 +84,9 @@ class PlanSnapshot < ApplicationRecord
   validate :rda_json_has_required_fields, on: :create, if: -> { plan&.snapshot_ready? }
   validate :extension_json_has_required_fields, on: :create, if: -> { plan&.snapshot_ready? }
   validate :snapshot_fields_immutable_after_create, on: :update
+  validates :removal_reason,
+            presence: { message: _('must be present when tombstoned.') },
+            if: :tombstoned?
 
   # ==========
   # = Scopes =
@@ -137,6 +140,10 @@ class PlanSnapshot < ApplicationRecord
 
   def doi
     identifier&.value
+  end
+
+  def tombstoned?
+    tombstoned_at.present?
   end
 
   def recalculated_checksum
