@@ -26,20 +26,24 @@ RSpec.describe PublishDoiJob, type: :job do
     DoiPublisherService.stubs(:update_canonical_and_relationships).raises(e)
   end
 
-  it 'retries wrapped timeouts and stops after three attempts' do
-    HTTParty.stubs(:put).raises(Net::ReadTimeout)
-    # Let the service wrap the timeout, then make the publisher raise that error in the job.
-    stub_failed_update
-    job = described_class.new(snapshot)
+  [Net::ReadTimeout, Net::WriteTimeout].each do |timeout_class|
+    it "retries wrapped #{timeout_class} and stops after three attempts" do
+      HTTParty.stubs(:put).raises(timeout_class)
+      # Let the service wrap the timeout, then make the publisher raise that error in the job.
+      stub_failed_update
+      job = described_class.new(snapshot)
 
-    # The test adapter records retries but does not execute them, so run each attempt directly.
-    2.times { job.perform_now }
-    expect(described_class.queue_adapter.enqueued_jobs.size).to eq(2)
-    expect { job.perform_now }.to raise_error(datacite::TransientError)
-    expect(described_class.queue_adapter.enqueued_jobs.size).to eq(2)
+      # The test adapter records retries but does not execute them, so run each attempt directly.
+      2.times { job.perform_now }
+      expect(described_class.queue_adapter.enqueued_jobs.size).to eq(2)
+      expect { job.perform_now }.to raise_error(datacite::TransientError) { |error|
+        expect(error.cause).to be_a(timeout_class)
+      }
+      expect(described_class.queue_adapter.enqueued_jobs.size).to eq(2)
+    end
   end
 
-  [429, 500, 503].each do |status|
+  [408, 429, 500, 503].each do |status|
     it "retries a DataCite #{status} response" do
       stub_request(:put, 'https://datacite.example/dois/10.1234%2Fexample')
         .to_return(status: status, body: 'DataCite error')
