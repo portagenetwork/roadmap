@@ -21,6 +21,7 @@ module ExternalApis
       HTTParty::Error,
       Net::OpenTimeout,
       Net::ReadTimeout,
+      Net::WriteTimeout,
       Errno::ECONNRESET,
       SocketError
     ].freeze
@@ -154,8 +155,8 @@ module ExternalApis
       def parse_response(response)
         unless response.success?
           status = response.code
-          # Rate limits and server errors may succeed on a later attempt.
-          error_class = status == 429 || (500..599).cover?(status) ? TransientError : Error
+          # Request timeouts, rate limits and server errors may succeed on a later attempt.
+          error_class = [408, 429].include?(status) || (500..599).cover?(status) ? TransientError : Error
           raise error_class.new("DataCite API Error [#{status}]: #{response.body}", status: status)
         end
 
