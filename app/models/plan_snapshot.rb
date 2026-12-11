@@ -10,6 +10,8 @@
 #  extension_json    :jsonb            not null
 #  fixity_checked_at :datetime
 #  rda_json          :jsonb            not null
+#  removal_reason    :integer
+#  tombstoned_at     :datetime
 #  version           :integer          not null
 #  visibility        :integer          default(0), not null
 #  created_at        :datetime         not null
@@ -35,17 +37,31 @@ class PlanSnapshot < ApplicationRecord
     privately_visible: _('private')
   }.freeze
 
+  REMOVAL_REASON_MESSAGES = {
+    'formal_retraction' => N_('Formal retraction'),
+    'erroneous_registration' => N_('Erroneous registration'),
+    'sensitive_data_issue' => N_('Sensitive data issue'),
+    'copyright_or_licensing_issue' => N_('Copyright or licensing issue')
+  }.freeze
+
   # ==============
   # = Attributes =
   # ==============
 
   enum :visibility, %i[privately_visible publicly_visible]
+  enum :removal_reason, {
+    formal_retraction: 0,
+    erroneous_registration: 1,
+    sensitive_data_issue: 2,
+    copyright_or_licensing_issue: 3
+  }, prefix: true
 
   # ================
   # = Associations =
   # ================
 
   belongs_to :plan
+  has_one :identifier, as: :identifiable, dependent: :destroy
 
   # =============
   # = Callbacks =
@@ -68,6 +84,9 @@ class PlanSnapshot < ApplicationRecord
   validate :rda_json_has_required_fields, on: :create, if: -> { plan&.snapshot_ready? }
   validate :extension_json_has_required_fields, on: :create, if: -> { plan&.snapshot_ready? }
   validate :snapshot_fields_immutable_after_create, on: :update
+  validates :removal_reason,
+            presence: { message: _('must be present when tombstoned.') },
+            if: :tombstoned?
 
   # ==========
   # = Scopes =
@@ -87,15 +106,14 @@ class PlanSnapshot < ApplicationRecord
   # =================
 
   # Create a new snapshot from the given plan.
-  def self.create_from_plan(plan:, visibility:) # rubocop:disable  Lint/UnusedMethodArgument
+  def self.create_from_plan(plan:, visibility:)
     rda_json = Api::V2::Serialization::PlanSnapshots::RdaSerializer.call(plan: plan)
     extension_json = Api::V2::Serialization::PlanSnapshots::ExtensionSerializer.call(plan: plan)
 
     plan.with_lock do
       create(
         plan: plan,
-        # Enforce private visibility until DMP minting is implemented
-        visibility: :privately_visible,
+        visibility: visibility,
         version: next_version_for_plan(plan),
         rda_json: rda_json,
         extension_json: extension_json,
@@ -113,6 +131,20 @@ class PlanSnapshot < ApplicationRecord
   # ===========================
   # = Public Instance Methods =
   # ===========================
+
+  def doi
+    identifier&.value
+  end
+
+  def tombstoned?
+    tombstoned_at.present?
+  end
+
+  def removal_reason_message
+    return nil if removal_reason.blank?
+
+    _(REMOVAL_REASON_MESSAGES[removal_reason])
+  end
 
   def recalculated_checksum
     PlanSnapshotChecksum.calculate(rda_json, extension_json)
@@ -160,8 +192,11 @@ class PlanSnapshot < ApplicationRecord
   def checksum_differs_from_last_snapshot
     return unless checksum.present?
 
-    last_checksum = self.class.for_plan(plan).pick(:checksum)
-    return unless last_checksum == checksum
+    last_snapshot = self.class.for_plan(plan).first
+    return unless last_snapshot.present? && last_snapshot.checksum == checksum
+
+    # Allow publishing a public version if the previous version was private even if unchanged
+    return if last_snapshot.privately_visible? && publicly_visible?
 
     errors.add(:base, _('A new version cannot be published because the plan has not changed since the last version'))
   end

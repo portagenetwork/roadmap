@@ -69,7 +69,9 @@ class User < ApplicationRecord
 
   GENERIC_USER_NAME_VALUES = {
     firstname: 'First name',
-    surname: 'Last name'
+    surname: 'Last name',
+    legacy_firstname: 'First Name',
+    legacy_surname: 'Surname'
   }.freeze
 
   ##
@@ -249,8 +251,13 @@ class User < ApplicationRecord
   # Evaluates whether self.firstname and self.surname are both generic values
   # (The user's name is compared against all translations of the generic firstname and surname)
   def generic_name?
-    firstname_list = LocaleService.translations_for_all_locales(GENERIC_USER_NAME_VALUES[:firstname])
-    surname_list = LocaleService.translations_for_all_locales(GENERIC_USER_NAME_VALUES[:surname])
+    firstname_list = GENERIC_USER_NAME_VALUES.values_at(:firstname, :legacy_firstname).flat_map do |val|
+      LocaleService.translations_for_all_locales(val)
+    end
+    surname_list = GENERIC_USER_NAME_VALUES.values_at(:surname, :legacy_surname).flat_map do |val|
+      LocaleService.translations_for_all_locales(val)
+    end
+
     firstname_list.include?(firstname) && surname_list.include?(surname)
   end
 

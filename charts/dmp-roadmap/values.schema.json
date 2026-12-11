@@ -1191,6 +1191,20 @@
               "title": "bundleWithout",
               "type": "string"
             },
+            "dataciteMintingBaseUrl": {
+              "default": "",
+              "description": "Base URL for DataCite DOI minting (leave blank to use the app's built-in default (i.e. test.api))",
+              "required": [],
+              "title": "dataciteMintingBaseUrl",
+              "type": "string"
+            },
+            "dataciteShoulder": {
+              "default": "",
+              "description": "Prefix for DataCite DOI minting",
+              "required": [],
+              "title": "dataciteShoulder",
+              "type": "string"
+            },
             "defaultFunderId": {
               "default": 8,
               "description": "Default funder ID",
@@ -1328,6 +1342,8 @@
             "bundleWithout",
             "baseUrl",
             "rollbarEnv",
+            "dataciteMintingBaseUrl",
+            "dataciteShoulder",
             "railsLogToStdout",
             "railsServeStaticFiles",
             "railsSkipAssetCompilation",

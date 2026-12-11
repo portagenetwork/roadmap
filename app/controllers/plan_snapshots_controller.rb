@@ -4,11 +4,13 @@
 class PlanSnapshotsController < ApplicationController
   include PdfExportable
 
+  class DoiMintingError < StandardError; end
+
   JSON_GENERATION_ERROR_ATTRIBUTES = %i[rda_json extension_json].freeze
 
   before_action :set_plan
-  before_action :authorize_plan
-  before_action :set_snapshot, only: [:show]
+  before_action :authorize_plan, except: %i[show tombstone]
+  before_action :set_snapshot, only: %i[show tombstone]
 
   # GET /plans/:plan_id/versions
   def index
@@ -22,34 +24,111 @@ class PlanSnapshotsController < ApplicationController
 
   # GET /plans/:plan_id/versions/:version
   def show
+    authorize @snapshot
+
+    if @snapshot.tombstoned?
+      render :tombstone, formats: [:html]
+      return
+    end
+
     result = PlanSnapshots::FixityCheckService.new(@snapshot).call
     if result[:status] == :failed
       render json: {
         error: _('There was an error detected. The administrators of the repository have been alerted. ' \
                  'A check on (metadata/plan data) did not find matching checksums.')
-      }, status: :unprocessable_entity
-    else
-      respond_to do |format|
-        format.pdf  { show_pdf }
-        format.any  { render json: @snapshot.rda_json }
-      end
+      }, status: :unprocessable_content
+      return
+    end
+
+    respond_to do |format|
+      format.html { render :landing }
+      format.pdf  { show_pdf }
+      format.any  { render json: @snapshot.rda_json }
     end
   end
 
   # POST /plans/:plan_id/versions
   def create
-    snapshot = PlanSnapshot.create_from_plan(plan: @plan, visibility: plan_snapshot_params[:visibility])
+    snapshot = create_snapshot_in_transaction
 
-    if snapshot.persisted?
-      redirect_to plan_snapshots_path(@plan),
-                  notice: _('New version published.')
+    if snapshot&.persisted?
+      PublishDoiJob.perform_later(snapshot) if snapshot.publicly_visible?
+      redirect_to plan_snapshots_path(@plan), notice: success_notice(snapshot)
     else
-      redirect_to plan_snapshots_path(@plan),
-                  alert: create_failure_alert(snapshot)
+      redirect_to plan_snapshots_path(@plan), alert: create_failure_alert(snapshot)
     end
+  rescue DoiMintingError => e
+    handle_doi_error(e)
+  end
+
+  # PATCH /plans/:plan_id/versions/:version/tombstone
+  def tombstone
+    authorize @snapshot
+    tombstone_snapshot_transaction
+    PublishDoiJob.perform_later(@snapshot) if @snapshot.identifier.present? && @plan.dmp_id.present?
+    redirect_to plan_snapshots_path(@plan), notice: format(
+      _('Version %{version} has been tombstoned and its DOI status has been updated to registered.'),
+      version: @snapshot.version
+    )
+  rescue ActionController::ParameterMissing, ArgumentError, ActiveRecord::RecordInvalid,
+         ActiveRecord::RecordNotSaved, ExternalApis::DataciteService::Error => e
+    handle_tombstone_error(e)
   end
 
   private
+
+  def create_snapshot_in_transaction
+    @plan.with_lock do
+      visibility = plan_snapshot_params[:visibility] || 'privately_visible'
+      snapshot = PlanSnapshot.create_from_plan(plan: @plan, visibility: visibility)
+
+      mint_snapshot_doi(snapshot) if snapshot.persisted? && snapshot.publicly_visible?
+
+      snapshot
+    end
+  end
+
+  def mint_snapshot_doi(snapshot)
+    DoiPublisherService.publish_snapshot_doi(snapshot)
+  rescue StandardError => e
+    raise DoiMintingError, e.message
+  end
+
+  def success_notice(snapshot)
+    if snapshot.publicly_visible?
+      _('New version published. DOI minting has been queued and will complete shortly.')
+    else
+      _('New version published.')
+    end
+  end
+
+  def handle_doi_error(error)
+    Rails.logger.error("Version publishing cancelled — DOI minting failed for Plan ##{@plan.id}: #{error.message}")
+    redirect_to plan_snapshots_path(@plan),
+                alert: _('Unable to publish version because DOI minting failed.')
+  end
+
+  def tombstone_snapshot_transaction
+    @snapshot.transaction do
+      @snapshot.update!(tombstoned_at: Time.current, removal_reason: params.require(:removal_reason))
+      DoiPublisherService.tombstone_snapshot_doi(
+        @snapshot,
+        tombstone_url: plan_snapshot_url(@plan, @snapshot.version)
+      )
+    end
+  end
+
+  def handle_tombstone_error(error)
+    Rails.logger.error("Failed to tombstone snapshot ##{@snapshot.id}: #{error.message}")
+    redirect_to plan_snapshots_path(@plan), alert: tombstone_error_alert(error)
+  end
+
+  def tombstone_error_alert(error)
+    return failure_message(error.record, _('remove')) if error.is_a?(ActiveRecord::RecordInvalid)
+    return _('Removal reason must be a valid reason for removal.') if error.is_a?(ArgumentError)
+
+    _('Something went wrong. Unable to remove version. Please try again later.')
+  end
 
   def authorize_plan
     authorize @plan, policy_class: PlanSnapshotPolicy
@@ -102,8 +181,10 @@ class PlanSnapshotsController < ApplicationController
       notify_json_generation_failure(snapshot)
       _('An error was detected and a new version cannot be published at this time. ' \
         'The administrators of the repository have been alerted.')
+    elsif snapshot&.errors&.any?
+      _("Unable to create the version. #{snapshot.errors.full_messages.join(', ')}")
     else
-      failure_message(snapshot, _('create'))
+      _('Unable to create the version.')
     end
   end
 
