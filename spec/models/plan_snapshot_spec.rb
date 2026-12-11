@@ -10,6 +10,7 @@ RSpec.describe PlanSnapshot, type: :model do
 
   describe 'associations' do
     it { is_expected.to belong_to(:plan) }
+    it { is_expected.to have_one(:identifier) }
   end
 
   describe 'validations' do
@@ -23,6 +24,17 @@ RSpec.describe PlanSnapshot, type: :model do
                                                    'privately_visible' => 0,
                                                    'publicly_visible' => 1
                                                  })
+    end
+
+    it 'validates presence of removal_reason when tombstoned' do
+      plan = create(:plan, :snapshot_ready)
+      snapshot = build(:plan_snapshot, plan: plan, tombstoned_at: Time.current, removal_reason: nil)
+
+      expect(snapshot).not_to be_valid
+      expect(snapshot.errors[:removal_reason]).to include('must be present when tombstoned.')
+
+      snapshot.removal_reason = 'formal_retraction'
+      expect(snapshot).to be_valid
     end
 
     it 'validates presence and format of checksum' do
@@ -66,6 +78,25 @@ RSpec.describe PlanSnapshot, type: :model do
 
       expect(duplicate).not_to be_valid
       expect(duplicate.errors[:base]).to include(
+        'A new version cannot be published because the plan has not changed since the last version'
+      )
+    end
+
+    it 'is valid when checksum matches a privately_visible last snapshot and the new snapshot is publicly_visible' do
+      create(:plan_snapshot, plan: plan, version: 1, visibility: 'privately_visible', checksum: checksum)
+      public_snapshot = build(:plan_snapshot, plan: plan, version: 2, visibility: 'publicly_visible',
+                                              checksum: checksum)
+
+      expect(public_snapshot).to be_valid
+    end
+
+    it 'is invalid when checksum matches a publicly_visible last snapshot and the new snapshot is publicly_visible' do
+      create(:plan_snapshot, plan: plan, version: 1, visibility: 'publicly_visible', checksum: checksum)
+      duplicate_public = build(:plan_snapshot, plan: plan, version: 2, visibility: 'publicly_visible',
+                                               checksum: checksum)
+
+      expect(duplicate_public).not_to be_valid
+      expect(duplicate_public.errors[:base]).to include(
         'A new version cannot be published because the plan has not changed since the last version'
       )
     end
@@ -134,6 +165,14 @@ RSpec.describe PlanSnapshot, type: :model do
         .to change { snapshot.reload.fixity_checked_at }
     end
 
+    it 'allows updating tombstoned_at and removal_reason' do
+      expect do
+        snapshot.update!(tombstoned_at: Time.current, removal_reason: 'sensitive_data_issue')
+      end.to change { snapshot.reload.tombstoned_at }.from(nil)
+
+      expect(snapshot.removal_reason).to eq('sensitive_data_issue')
+    end
+
     it 'does not allow updating immutable snapshot fields' do
       checksum = SecureRandom.hex
       expect { snapshot.update!(checksum: checksum) }
@@ -193,6 +232,12 @@ RSpec.describe PlanSnapshot, type: :model do
       expect(snapshot.extension_json).to eq(extension_json)
       expect(snapshot.checksum).to eq(checksum)
       expect(snapshot.version).to eq(1)
+    end
+
+    it 'correctly has publicly_visible when passed' do
+      snapshot = described_class.create_from_plan(plan: plan, visibility: 'publicly_visible')
+      expect(snapshot).to be_persisted
+      expect(snapshot.visibility).to eq('publicly_visible')
     end
 
     it 'increments version for subsequent snapshots' do
@@ -258,6 +303,24 @@ RSpec.describe PlanSnapshot, type: :model do
       last = create(:plan_snapshot, plan: plan, version: 2)
 
       expect(described_class.for_plan(plan)).to eq([last, first])
+    end
+  end
+
+  describe '#tombstoned?' do
+    it 'returns true when tombstoned_at is present and false otherwise' do
+      expect(build(:plan_snapshot, tombstoned_at: nil)).not_to be_tombstoned
+      expect(build(:plan_snapshot, tombstoned_at: Time.current, removal_reason: 'formal_retraction')).to be_tombstoned
+    end
+  end
+
+  describe '#removal_reason_message' do
+    it 'returns human-readable messages for each removal reason and nil when blank' do
+      expect(build(:plan_snapshot, removal_reason: nil).removal_reason_message).to be_nil
+
+      PlanSnapshot::REMOVAL_REASON_MESSAGES.each do |key, expected_label|
+        snapshot = build(:plan_snapshot, removal_reason: key)
+        expect(snapshot.removal_reason_message).to eq(expected_label)
+      end
     end
   end
 
