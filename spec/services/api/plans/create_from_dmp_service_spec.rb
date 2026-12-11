@@ -85,6 +85,43 @@ RSpec.describe Api::Plans::CreateFromDmpService do
         expect(result[:plan].org).to eql(@client.org)
       end
 
+      it 'invites an affiliated contact and attaches them as the creator' do
+        contact = @json[:items].first[:dmp][:contact]
+        contact[:contact_id] = { type: 'orcid', identifier: '0000-0000-0000-000X' }
+
+        result = described_class.new(json: @json, caller: @client).call
+
+        owner = User.find_by!(email: contact[:mbox])
+        expect(owner.invitation_created_at).to be_present
+        expect(result[:plan].owner).to eq(owner)
+        expect(owner.org).to eq(result[:plan].org)
+        expect(owner.identifier_for_scheme(scheme: 'orcid').value).to end_with('0000-0000-0000-000X')
+      end
+
+      it 'uses an existing contact user when the contact has no affiliation' do
+        owner = create(:user)
+        contact = @json[:items].first[:dmp][:contact]
+        contact.delete(:affiliation)
+        contact[:mbox] = owner.email
+
+        User.expects(:invite!).never
+        result = described_class.new(json: @json, caller: @client).call
+
+        expect(result[:plan].owner).to eq(owner)
+        expect(result[:plan].org).to eq(owner.org)
+      end
+
+      it 'uses the caller as the v2 creator and organization' do
+        owner = create(:user)
+        json = { dmp: @json[:items].first[:dmp] }
+
+        User.expects(:invite!).never
+        result = described_class.new(json: json, caller: owner, api_version: :v2).call
+
+        expect(result[:plan].owner).to eq(owner)
+        expect(result[:plan].org).to eq(owner.org)
+      end
+
       context 'plan inspection' do
         before(:each) do
           result = described_class.new(json: @json, caller: @client).call
