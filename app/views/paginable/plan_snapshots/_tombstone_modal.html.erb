@@ -16,7 +16,7 @@
           </p>
           <div class="mb-3">
             <% reason_id = "removal_reason_#{snapshot.id}" %>
-            <% reason_options = PlanSnapshot::REMOVAL_REASON_MESSAGES.map { |key, label| [label, key] } %>
+            <% reason_options = PlanSnapshot::REMOVAL_REASON_MESSAGES.map { |key, label| [_(label), key] } %>
             <%= f.label :removal_reason, _('Reason for removal'), for: reason_id, class: 'form-label' %>
             <%= f.select :removal_reason,
                          options_for_select(reason_options),

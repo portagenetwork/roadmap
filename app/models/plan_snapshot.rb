@@ -38,10 +38,10 @@ class PlanSnapshot < ApplicationRecord
   }.freeze
 
   REMOVAL_REASON_MESSAGES = {
-    'formal_retraction' => 'Formal retraction',
-    'erroneous_registration' => 'Erroneous registration',
-    'sensitive_data_issue' => 'Sensitive data issue',
-    'copyright_or_licensing_issue' => 'Copyright or licensing issue'
+    'formal_retraction' => N_('Formal retraction'),
+    'erroneous_registration' => N_('Erroneous registration'),
+    'sensitive_data_issue' => N_('Sensitive data issue'),
+    'copyright_or_licensing_issue' => N_('Copyright or licensing issue')
   }.freeze
 
   # ==============
@@ -126,12 +126,6 @@ class PlanSnapshot < ApplicationRecord
     (where(plan_id: plan.id).maximum(:version) || 0) + 1
   end
 
-  def removal_reason_message
-    return nil if removal_reason.blank?
-
-    REMOVAL_REASON_MESSAGES[removal_reason]
-  end
-
   private_class_method :next_version_for_plan
 
   # ===========================
@@ -144,6 +138,12 @@ class PlanSnapshot < ApplicationRecord
 
   def tombstoned?
     tombstoned_at.present?
+  end
+
+  def removal_reason_message
+    return nil if removal_reason.blank?
+
+    _(REMOVAL_REASON_MESSAGES[removal_reason])
   end
 
   def recalculated_checksum
