@@ -236,7 +236,7 @@ Rails.application.routes.draw do
     end
 
     namespace :madmp, module: :common_madmp do
-      resources :dmps, only: %i[index show], controller: 'plans'
+      resources :dmps, only: %i[index show create], controller: 'plans'
     end
   end
 
