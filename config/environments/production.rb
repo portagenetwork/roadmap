@@ -105,4 +105,7 @@ Rails.application.configure do
 end
 # rubocop:enable Metrics/BlockLength
 # Used by Rails' routes url_helpers (typically when including a link in an email)
-Rails.application.routes.default_url_options[:host] = Rails.configuration.x.application.dmproadmap_host
+Rails.application.routes.default_url_options.merge!(
+  host: Rails.configuration.x.application.dmproadmap_host,
+  protocol: 'https'
+)
