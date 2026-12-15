@@ -479,7 +479,7 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 | config.environment.wickedPdfPath | string | `"/usr/bin/wkhtmltopdf"` | Path to wkhtmltopdf binary |
 | config.environment.wickedPdfProxy | string | `""` | Proxy for wkhtmltopdf if needed |
 | config.mailer | object | `{"defaultHost":"","from":"support@example.com","smtpAddress":"smtp.example.com","smtpAuthentication":"plain","smtpDomain":"example.com","smtpPort":587,"to":"support@example.com"}` | Mailer and SMTP settings |
-| config.mailer.defaultHost | string | https://global.domain.name | Default host for mailer |
+| config.mailer.defaultHost | string | global.domain.name | Default host for mailer |
 | config.mailer.from | string | `"support@example.com"` | From address for emails |
 | config.mailer.smtpAddress | string | `"smtp.example.com"` | SMTP server address |
 | config.mailer.smtpAuthentication | string | `"plain"` | SMTP authentication method |
