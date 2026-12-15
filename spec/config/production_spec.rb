@@ -1,0 +1,32 @@
+# frozen_string_literal: true
+
+require 'rails_helper'
+require 'open3'
+require 'rbconfig'
+
+RSpec.describe 'Production route URL defaults' do
+  it 'generates HTTPS URLs outside a request' do
+    # Boot production without connecting to a real database; mailers use their own host setting.
+    env = {
+      'RAILS_ENV' => 'production',
+      'RACK_ENV' => 'production',
+      'DATABASE_URL' => 'nulldb://nohost',
+      'DMPROADMAP_HOST' => 'example.com',
+      'MAILER_DEFAULT_HOST' => 'mail.example.com',
+      'SECRET_KEY_BASE_DUMMY' => '1'
+    }
+    # A separate boot lets Rails initialize force_ssl and its URL protocol defaults.
+    output, errors, status = Open3.capture3(
+      env, RbConfig.ruby, Rails.root.join('bin/rails').to_s, 'runner',
+      'puts "route: #{Rails.application.routes.url_helpers.plans_url}"; ' \
+      'puts "mailer: #{UserMailer.new.plans_url}"',
+      chdir: Rails.root.to_s
+    )
+
+    expect(status).to be_success, "Production boot failed:\n#{errors}"
+    aggregate_failures do
+      expect(output.lines.map(&:strip)).to include('route: https://example.com/plans')
+      expect(output.lines.map(&:strip)).to include('mailer: https://mail.example.com/plans')
+    end
+  end
+end
