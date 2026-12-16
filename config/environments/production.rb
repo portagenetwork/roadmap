@@ -33,7 +33,8 @@ Rails.application.configure do
 
   # Force all access to the app over SSL, use Strict-Transport-Security, and use secure
   # cookies.
-  # config.force_ssl = true
+  config.force_ssl = true
+  config.ssl_options = { redirect: { exclude: ->(request) { request.path == "/up" } } }
 
   # Use the lowest log level to ensure availability of diagnostic information
   # when problems arise.
@@ -105,7 +106,4 @@ Rails.application.configure do
 end
 # rubocop:enable Metrics/BlockLength
 # Used by Rails' routes url_helpers (typically when including a link in an email)
-Rails.application.routes.default_url_options.merge!(
-  host: Rails.configuration.x.application.dmproadmap_host,
-  protocol: 'https'
-)
+Rails.application.routes.default_url_options[:host] = Rails.configuration.x.application.dmproadmap_host

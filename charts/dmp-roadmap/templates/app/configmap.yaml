@@ -25,7 +25,7 @@ data:
   {{- end }}
 
   # Mailer & SMTP Settings
-  {{- $defaultHost := .Values.config.mailer.defaultHost | default (include "dmp-roadmap.domainUrl" .) }}
+  {{- $defaultHost := .Values.config.mailer.defaultHost | default (include "dmp-roadmap.hostname" .) }}
   {{- if $defaultHost }}
   MAILER_DEFAULT_HOST: {{ $defaultHost | quote }}
   {{- end }}
