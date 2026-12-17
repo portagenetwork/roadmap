@@ -1,5 +1,11 @@
 # Changelog
 
+## [Unreleased]
+
+### Added
+ - Setup DOI Minting for Plan Versions via DataCite API- [#1435](https://github.com/portagenetwork/roadmap/pull/1435)
+   - Includes changes to `generic_name?` function in `User` model to check for legacy generic names
+
 ## [6.0.2+portage-6.0.1]
 
 ### Fixed
