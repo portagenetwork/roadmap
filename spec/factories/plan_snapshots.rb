@@ -12,6 +12,8 @@ FactoryBot.define do
   #  extension_json    :jsonb            not null
   #  fixity_checked_at :datetime
   #  rda_json          :jsonb            not null
+  #  removal_reason    :integer
+  #  tombstoned_at     :datetime
   #  version           :integer          not null
   #  visibility        :integer          default(0), not null
   #  created_at        :datetime         not null

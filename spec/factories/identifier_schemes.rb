@@ -44,6 +44,12 @@ FactoryBot.define do
       identifier_prefix { 'https://www.cilogon.org/' }
     end
 
+    trait :doi do
+      name { 'doi' }
+      identifier_prefix { 'https://doi.org/' }
+      active { true }
+    end
+
     %i[
       authentication
       orgs
