@@ -6,7 +6,9 @@
 
  - build(deps): bump rack from 3.2.8 to 3.2.9 [#1517](https://github.com/portagenetwork/roadmap/pull/1517)
 
- - build(deps): bump websocket-driver from 0.9.1 to 0.9.2 [#1519](https://github.com/portagenetwork/roadmap/pull/1519)⁠ 
+ - build(deps): bump websocket-driver from 0.9.1 to 0.9.2 [#1519](https://github.com/portagenetwork/roadmap/pull/1519)⁠
+
+ - build(deps): bump semver from 6.3.1 to 6.3.2 [#1526](https://github.com/portagenetwork/roadmap/pull/1526)
 
 ## [6.0.2+portage-6.0.1]
 
