@@ -1,0 +1,20 @@
+<div class="panel panel-default">
+  <div class="panel-heading">
+    <h3 class="panel-title"><%= _('Plan Metadata') %></h3>
+  </div>
+  <div class="panel-body">
+    <dl class="dl-horizontal">
+      <dt><%= _('Title') %></dt>
+      <dd><%= snapshot_title %></dd>
+
+      <dt><%= _('Created Date') %></dt>
+      <dd><%= l(snapshot.created_at.to_date, format: :long) %></dd>
+
+      <dt><%= _('Contributors') %></dt>
+      <dd><%= snapshot_contributor_names(snapshot) %></dd>
+
+      <dt><%= _('Organizations') %></dt>
+      <dd><%= snapshot_organization_names(snapshot, plan) %></dd>
+    </dl>
+  </div>
+</div>

@@ -7,7 +7,8 @@ module PlanSnapshotsHelper
   end
 
   def snapshot_contributor_names(snapshot)
-    snapshot.contributors.filter_map { |contributor| contributor.name.presence }
+    names = snapshot.contributors.filter_map { |contributor| contributor.name.presence }
+    names.present? ? names.join(', ') : _('Not specified')
   end
 
   def snapshot_organization_names(snapshot, plan)
@@ -15,6 +16,7 @@ module PlanSnapshotsHelper
       contributor.affiliation&.name.presence
     end
 
-    ([plan&.org&.name.presence] + org_names).compact.uniq
+    names = ([plan&.org&.name.presence] + org_names).compact.uniq
+    names.present? ? names.join(', ') : _('Not specified')
   end
 end

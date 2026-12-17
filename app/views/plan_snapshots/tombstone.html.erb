@@ -1,8 +1,4 @@
-<%
-  snapshot_title = snapshot_display_title(@snapshot)
-  contributor_names = snapshot_contributor_names(@snapshot)
-  organization_names = snapshot_organization_names(@snapshot, @plan)
-%>
+<% snapshot_title = snapshot_display_title(@snapshot) %>
 
 <% title "#{snapshot_title} - Version #{@snapshot.version}" %>
 
@@ -16,25 +12,6 @@
       </p>
     </div>
 
-    <div class="panel panel-default">
-      <div class="panel-heading">
-        <h3 class="panel-title"><%= _('Plan Metadata') %></h3>
-      </div>
-      <div class="panel-body">
-        <dl class="dl-horizontal">
-          <dt><%= _('Title') %></dt>
-          <dd><%= snapshot_title %></dd>
-
-          <dt><%= _('Created Date') %></dt>
-          <dd><%= l(@snapshot.created_at.to_date, format: :long) %></dd>
-
-          <dt><%= _('Contributors') %></dt>
-          <dd><%= contributor_names.present? ? contributor_names.join(', ') : _('Not specified') %></dd>
-
-          <dt><%= _('Organizations') %></dt>
-          <dd><%= organization_names.present? ? organization_names.join(', ') : _('Not specified') %></dd>
-        </dl>
-      </div>
-    </div>
+    <%= render 'metadata', snapshot: @snapshot, plan: @plan, snapshot_title: snapshot_title %>
   </div>
 </div>
