@@ -1031,7 +1031,7 @@ config:
   # @section -- Application Settings
   mailer:
     # -- Default host for mailer
-    # @default -- https://global.domain.name
+    # @default -- global.domain.name
     # @section -- Application Settings
     defaultHost: ''
     # @schema
