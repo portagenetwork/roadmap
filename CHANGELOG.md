@@ -7,6 +7,10 @@
  - Setup DOI Minting for Plan Versions via DataCite API- [#1435](https://github.com/portagenetwork/roadmap/pull/1435)
    - Includes changes to `generic_name?` function in `User` model to check for legacy generic names
 
+ - fix(config): enforce HTTPS in production [#1528](https://github.com/portagenetwork/roadmap/pull/1528)
+
+ - ⁠refactor!(charts): use application host for mailer URLs [#1530](https://github.com/portagenetwork/roadmap/pull/1530)⁠
+
 ### Dependency Updates
 
  - build(deps): bump nginx from 1.31.10-alpine to 1.31.11-alpine [#1527](https://github.com/portagenetwork/roadmap/pull/1527)
