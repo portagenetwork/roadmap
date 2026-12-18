@@ -56,12 +56,6 @@ module DMPRoadmap
     #       moving our helper methods into Presenters if it makes sense
     config.action_controller.include_all_helpers = true
 
-    # Action mailer settings
-    action_mailer_config = EnvVars.load_action_mailer
-    config.action_mailer.default_url_options = {
-      host: action_mailer_config[:host]
-    }
-
     # Application-level settings
     config.x.application = ActiveSupport::OrderedOptions.new.merge!(EnvVars.load_application)
 

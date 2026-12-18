@@ -1030,10 +1030,6 @@ config:
   # -- Mailer and SMTP settings
   # @section -- Application Settings
   mailer:
-    # -- Default host for mailer
-    # @default -- global.domain.name
-    # @section -- Application Settings
-    defaultHost: ''
     # @schema
     # type: string
     # format: email

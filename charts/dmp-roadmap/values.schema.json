@@ -1357,13 +1357,6 @@
           "additionalProperties": false,
           "description": "Mailer and SMTP settings",
           "properties": {
-            "defaultHost": {
-              "default": "",
-              "description": "Default host for mailer",
-              "required": [],
-              "title": "defaultHost",
-              "type": "string"
-            },
             "from": {
               "default": "support@example.com",
               "description": "From address for emails",
@@ -1413,7 +1406,6 @@
             }
           },
           "required": [
-            "defaultHost",
             "smtpAuthentication",
             "smtpDomain"
           ],
