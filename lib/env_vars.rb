@@ -24,12 +24,4 @@ module EnvVars
       sandbox: ENV.fetch('ON_SANDBOX', 'false') == 'true'
     }
   end
-
-  def self.load_action_mailer
-    {
-      host: ENV.fetch('MAILER_DEFAULT_HOST') do
-        Socket.gethostname if Rails.env.local?
-      end
-    }
-  end
 end

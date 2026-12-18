@@ -6,7 +6,7 @@ require 'rbconfig'
 
 RSpec.describe 'Production route URL defaults' do
   it 'generates HTTPS URLs and preserves HTTP health checks' do
-    # Boot production without connecting to a real database; mailers use their own host setting.
+    # Boot production without connecting to a real database.
     env = {
       'RAILS_ENV' => 'production',
       'RACK_ENV' => 'production',
@@ -31,7 +31,7 @@ RSpec.describe 'Production route URL defaults' do
     expect(status).to be_success, "Production boot failed:\n#{errors}"
     aggregate_failures do
       expect(output.lines.map(&:strip)).to include('route: https://example.com/plans')
-      expect(output.lines.map(&:strip)).to include('mailer: https://mail.example.com/plans')
+      expect(output.lines.map(&:strip)).to include('mailer: https://example.com/plans')
       expect(output.lines.map(&:strip)).to include('secure cookie: true')
       expect(output.lines.map(&:strip)).to include('health: 200')
       expect(output.lines.map(&:strip)).to include('redirect: 301 https://example.com/plans')

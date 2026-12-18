@@ -448,7 +448,7 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 | Key | Type | Default | Description |
 |-----|------|---------|-------------|
-| config | object | `{"application":{"dmproadmapHost":"","httpProxy":"","httpProxyPort":"","onSandbox":"false"},"environment":{"assetHost":"","baseUrl":"","bundlePath":"vendor/bundle","bundleWithout":"development:test:mysql:aws:sandbox:ci:wkhtmltopdf","dataciteMintingBaseUrl":"","dataciteShoulder":"","defaultFunderId":8,"englishOrgId":"","frenchOrgId":"","funderOrgId":"","locale":"en_CA.UTF-8","nodeEnv":"production","omniauthFullHost":"","orcidClientMember":"false","railsEnv":"production","railsLogToStdout":"true","railsServeStaticFiles":"false","railsSkipAssetCompilation":"true","rakeEnv":"production","rollbarEnv":"production","tmpDir":"/usr/src/app/tmp","wickedPdfPath":"/usr/bin/wkhtmltopdf","wickedPdfProxy":""},"mailer":{"defaultHost":"","from":"support@example.com","smtpAddress":"smtp.example.com","smtpAuthentication":"plain","smtpDomain":"example.com","smtpPort":587,"to":"support@example.com"}}` | Configuration values for the application |
+| config | object | `{"application":{"dmproadmapHost":"","httpProxy":"","httpProxyPort":"","onSandbox":"false"},"environment":{"assetHost":"","baseUrl":"","bundlePath":"vendor/bundle","bundleWithout":"development:test:mysql:aws:sandbox:ci:wkhtmltopdf","dataciteMintingBaseUrl":"","dataciteShoulder":"","defaultFunderId":8,"englishOrgId":"","frenchOrgId":"","funderOrgId":"","locale":"en_CA.UTF-8","nodeEnv":"production","omniauthFullHost":"","orcidClientMember":"false","railsEnv":"production","railsLogToStdout":"true","railsServeStaticFiles":"false","railsSkipAssetCompilation":"true","rakeEnv":"production","rollbarEnv":"production","tmpDir":"/usr/src/app/tmp","wickedPdfPath":"/usr/bin/wkhtmltopdf","wickedPdfProxy":""},"mailer":{"from":"support@example.com","smtpAddress":"smtp.example.com","smtpAuthentication":"plain","smtpDomain":"example.com","smtpPort":587,"to":"support@example.com"}}` | Configuration values for the application |
 | config.application | object | `{"dmproadmapHost":"","httpProxy":"","httpProxyPort":"","onSandbox":"false"}` | Application and host settings |
 | config.application.dmproadmapHost | string | global.domain.name | Main hostname for the application |
 | config.application.httpProxy | string | `""` | HTTP proxy if needed |
@@ -478,8 +478,7 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 | config.environment.tmpDir | string | `"/usr/src/app/tmp"` | Tmp directory |
 | config.environment.wickedPdfPath | string | `"/usr/bin/wkhtmltopdf"` | Path to wkhtmltopdf binary |
 | config.environment.wickedPdfProxy | string | `""` | Proxy for wkhtmltopdf if needed |
-| config.mailer | object | `{"defaultHost":"","from":"support@example.com","smtpAddress":"smtp.example.com","smtpAuthentication":"plain","smtpDomain":"example.com","smtpPort":587,"to":"support@example.com"}` | Mailer and SMTP settings |
-| config.mailer.defaultHost | string | global.domain.name | Default host for mailer |
+| config.mailer | object | `{"from":"support@example.com","smtpAddress":"smtp.example.com","smtpAuthentication":"plain","smtpDomain":"example.com","smtpPort":587,"to":"support@example.com"}` | Mailer and SMTP settings |
 | config.mailer.from | string | `"support@example.com"` | From address for emails |
 | config.mailer.smtpAddress | string | `"smtp.example.com"` | SMTP server address |
 | config.mailer.smtpAuthentication | string | `"plain"` | SMTP authentication method |
