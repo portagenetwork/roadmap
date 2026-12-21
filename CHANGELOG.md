@@ -11,6 +11,10 @@
 
  - ⁠refactor!(charts): use application host for mailer URLs [#1530](https://github.com/portagenetwork/roadmap/pull/1530)⁠
 
+### Fixed
+
+ - fix(plan_snapshots): add task to repair HTTP identifiers [#1532](https://github.com/portagenetwork/roadmap/pull/1532)
+
 ### Dependency Updates
 
  - build(deps): bump nginx from 1.31.10-alpine to 1.31.11-alpine [#1527](https://github.com/portagenetwork/roadmap/pull/1527)
