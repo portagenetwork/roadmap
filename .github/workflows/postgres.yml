@@ -112,12 +112,9 @@ jobs:
     - name: 'Compile Assets'
       run: bundle exec rails assets:precompile
 
-    # Run  the unit and functional tests
+    # Run all unit and functional specs, excluding browser and integration specs.
     - name: 'Run Rspec Unit and Functional Tests'
-      run: |
-        bundle exec rspec spec/models/ spec/policies/ spec/services/ spec/helpers/
-        bundle exec rspec spec/controllers/ spec/presenters/ spec/requests/ spec/views
-        bundle exec rspec spec/mailers/ spec/mixins/ spec/jobs/ spec/config/
+      run: bundle exec rspec --exclude-pattern 'spec/{features,integration}/**/*_spec.rb'
 
     # Run the time consuming integration tests (using Chrome headless browser)
     - name: 'Run Integration Tests'
