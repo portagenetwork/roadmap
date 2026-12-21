@@ -22,7 +22,7 @@ module Api
 
       def handle_json_parse_error(exception)
         Rails.logger.error "Request parsing error: #{exception.message}"
-        invalid_query_string_error(error_message: _('Invalid JSON format'))
+        bad_request_error(error_message: _('Invalid JSON format'))
       end
 
       def handle_exception(exception)
@@ -73,6 +73,14 @@ module Api
       def invalid_query_string_error(error_message:)
         render_error(
           error_code: 'invalid_query_string',
+          error_message: error_message,
+          status: :bad_request
+        )
+      end
+
+      def bad_request_error(error_message:)
+        render_error(
+          error_code: 'bad_request',
           error_message: error_message,
           status: :bad_request
         )

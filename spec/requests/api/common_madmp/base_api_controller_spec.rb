@@ -104,7 +104,8 @@ RSpec.describe Api::CommonMadmp::BaseApiController do
       expect(response).to have_http_status(:bad_request)
 
       json = JSON.parse(response.body)
-      expect(json['errors']).to include('Invalid JSON format')
+      expect(json['error_code']).to eq('bad_request')
+      expect(json['error_message']).to eq('Invalid JSON format')
     end
 
     it 'returns 400 Bad Request when the body is a JSON array rather than an object' do
