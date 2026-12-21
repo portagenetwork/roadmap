@@ -156,7 +156,7 @@ app:
 
   # @schema
   # type: integer
-  # minimum: 1
+  # minimum: 0
   # @schema
   # -- Number of app replicas
   # @section -- Application Configuration

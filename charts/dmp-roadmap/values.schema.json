@@ -240,7 +240,7 @@
         "replicas": {
           "default": 1,
           "description": "Number of app replicas",
-          "minimum": 1,
+          "minimum": 0,
           "required": [],
           "title": "replicas",
           "type": "integer"
