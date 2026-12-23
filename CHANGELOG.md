@@ -10,6 +10,8 @@
 
  - build(deps): bump semver from 6.3.1 to 6.3.2 [#1526](https://github.com/portagenetwork/roadmap/pull/1526)
 
+ - build(deps): bump hono from 4.13.18 to 4.13.28 [#1533]⁠(https://github.com/portagenetwork/roadmap/pull/1533)
+
 ## [6.0.2+portage-6.0.1]
 
 ### Fixed
