@@ -15,17 +15,17 @@ RUN addgroup -g 3000 -S dmpgroup && \
     adduser -u 1000 -S dmpuser -G dmpgroup
 
 # - build-base && musl-dev: required for compiling native extensions
-# - postgresql16-dev: required to compile pg gem
+# - postgresql17-dev: required to compile pg gem
 # - shared-mime-info:: required to compile mimemagic gem
 # - tzdata: required to compile tzinfo gem
 RUN apk update && apk add --no-cache \
     build-base \
     musl-dev \
-    postgresql16-dev \
+    postgresql17-dev \
     yaml-dev \
     libffi-dev \
     git \
-    nodejs~=24 \
+    nodejs~=26 \
     yarn \
     shared-mime-info \
     tzdata
@@ -69,12 +69,12 @@ ENV INSTALL_PATH=/usr/src/app \
 RUN addgroup -g 3000 -S dmpgroup && \
     adduser -u 1000 -S dmpuser -G dmpgroup
 
-# - postgresql16-client: Required for pg gem to connect to PostgreSQL
+# - postgresql17-client: Required for pg gem to connect to PostgreSQL
 # - imagemagick: Required for dragonfly gem to process images
 # - libjpeg-turbo: Adds support for processing JPEG images
 # - wget: Required for healthcheck
 RUN apk update && apk add --no-cache \
-    postgresql16-client \
+    postgresql17-client \
     imagemagick \
     libjpeg-turbo \
     wget \
